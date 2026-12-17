@@ -16,6 +16,46 @@
   const NAMES = ['You', 'Priya', 'Amit', 'Sam', 'Kiran', 'Dev', 'Meera', 'Arjun'];
   const MAX_RELAYS = 4;
 
+  /* ── ghost hand: performs a gesture on a real control so nobody has to be told it is live ── */
+  const HAND_D = 'M10 15V5.5a2.5 2.5 0 0 1 5 0V14l6.6 1.3a3 3 0 0 1 2.4 3.3l-.9 7.4A6 6 0 0 1 17.2 31h-3.4a6 6 0 0 1-4.7-2.3L3.6 21.6a2.2 2.2 0 0 1 3.3-2.9L10 21.5z';
+  const HAND = typeof Path2D === 'function' ? new Path2D(HAND_D) : null;
+  function ghost(box) {
+    const el = document.createElement('span');
+    el.className = 'ghost'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<i></i><svg viewBox="0 0 28 34"><path d="${HAND_D}"/></svg>`;
+    box.appendChild(el);
+    const api = {
+      el,
+      at(x, y) { el.style.translate = `${x}px ${y}px`; el.classList.add('on'); },
+      to(target, fx = 0.5, fy = 0.6) {                    // fingertip to a point inside target
+        const b = box.getBoundingClientRect(), r = target.getBoundingClientRect();
+        api.at(r.left - b.left + r.width * fx, r.top - b.top + r.height * fy);
+      },
+      press(on) { el.classList.toggle('down', !!on); },
+      tap() { el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 420); },
+      hide() { el.classList.remove('on', 'down'); },
+    };
+    return api;
+  }
+  // taps through a control's options while it is on screen, until a real person uses it
+  function demoTaps(box, steps, { every = 3200, passes = 1, watch = box } = {}) {
+    if (RM || !('IntersectionObserver' in window)) return;
+    const h = ghost(box);
+    let i = 0, vis = false, done = false;
+    const stop = () => { if (done) return; done = true; clearInterval(timer); h.hide(); };
+    ['pointerdown', 'keydown'].forEach((ev) => watch.addEventListener(ev, (e) => { if (e.isTrusted) stop(); }, true));
+    new IntersectionObserver((e) => { vis = e[0].isIntersecting; }, { threshold: 0.6 }).observe(box);
+    const timer = setInterval(() => {
+      if (done || !vis || document.hidden) return;
+      if (i >= steps.length * passes) { stop(); return; }
+      const s = steps[i++ % steps.length];
+      h.to(s.el, s.fx ?? 0.78, s.fy ?? 0.68);
+      setTimeout(() => { if (!done) { h.tap(); s.el.click(); } }, 850);
+      setTimeout(() => { if (!done && i >= steps.length * passes) stop(); }, 2000);
+    }, every);
+  }
+  window.MMGhost = ghost; window.MMDemoTaps = demoTaps;
+
   /* ────────────────────────────────────────────────────────────
      Mesh: riders on a road, links, relay tree, voice pulses.
      Used twice: ambient in the hero, interactive in Fig. 01.
@@ -112,6 +152,7 @@
         tail.ty = ph > 0.55 && ph < 0.8 ? -this.H * 0.2 : 0;
         tail.tx = ph > 0.55 && ph < 0.8 ? -this.Wp * 0.1 : 0;
       }
+      if (this.o.interactive && !this.touched && !RM && !still && HAND) this.demo(dt);
       this.spread = lerp(this.spread, this.spreadT, k);
       let moving = Math.abs(this.spread - this.spreadT) > 0.002;
       for (const p of this.nodes) {
@@ -127,6 +168,37 @@
         p.fade = lerp(p.fade, f, k);
       }
       this.moving = moving;
+    }
+
+    /* until someone touches the diagram, a hand shows the moves: drag the tail away and back,
+       switch a rider off and on, then (via onDemo) stretch the group with the slider */
+    demo(dt) {
+      this.demoT = (this.demoT || 0) + dt;
+      const T = this.demoT % 17, N = this.nodes, tail = N[this.n - 1], mid = N[2];
+      if (T < 1 || this.demoDir === undefined) this.demoDir = this.path(0.5 - 0.45 * this.spread).y > this.H / 2 ? -1 : 1;
+      const pull = T > 1.2 && T < 3.6;
+      tail.tx = pull ? -this.Wp * 0.04 : 0;
+      tail.ty = pull ? this.demoDir * this.H * 0.4 : 0;
+      mid.on = !(T > 7.2 && T < 9.2);
+      let tgt = null, down = false, snap = false;
+      if (T < 6.2) { tgt = tail; down = T > 1 && T < 5.6; snap = down; }
+      else if (T < 10.2) { tgt = mid; down = (T > 7.2 && T < 7.6) || (T > 9.2 && T < 9.6); }
+      this.hdown = down;
+      if (tgt) {
+        if (this.hx === undefined || this.ha < 0.03) { this.hx = tgt.x + 46; this.hy = tgt.y + 58; }
+        const k = snap ? Math.min(1, dt * 14) : Math.min(1, dt * 4.5);
+        this.hx = lerp(this.hx, tgt.x, k); this.hy = lerp(this.hy, tgt.y, k);
+      }
+      this.ha = lerp(this.ha || 0, tgt ? 1 : 0, Math.min(1, dt * 6));
+      if (this.o.onDemo) this.o.onDemo(T, this);
+    }
+    endDemo(held) {
+      if (this.touched) return;
+      this.touched = true;
+      const N = this.nodes, tail = N[this.n - 1];
+      N[2].on = true;
+      if (held === tail.i) { tail.tx = tail.ox; tail.ty = tail.oy; } else { tail.tx = 0; tail.ty = 0; }
+      if (this.o.onDemoEnd) this.o.onDemoEnd();
     }
 
     solve() {
@@ -280,17 +352,26 @@
         g.globalAlpha = 1;
       }
 
-      // until someone touches the diagram, point at a rider they can grab
-      if (live && !this.touched) {
-        const p = N[N.length - 1], pulse = RM ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.2);
-        g.beginPath(); g.arc(p.x, p.y, 19 + pulse * 7, 0, Math.PI * 2);
-        g.strokeStyle = `rgba(236,232,223,${0.85 - pulse * 0.5})`; g.lineWidth = 2; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]);
-        const ly = p.y + 44;
-        g.font = '600 12px "IBM Plex Mono", ui-monospace, monospace';
-        const w = g.measureText('DRAG ME').width + 18;
-        g.fillStyle = C.signal; g.beginPath(); g.roundRect(p.x - w / 2, ly - 4, w, 22, 11); g.fill();
-        g.fillStyle = '#160700'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('DRAG ME', p.x, ly + 1);
-        g.beginPath(); g.moveTo(p.x, ly - 4); g.lineTo(p.x, p.y + 30); g.strokeStyle = C.signal; g.lineWidth = 1.5; g.stroke();
+      // the demo hand (see demo()); with reduced motion, a still ring marks a rider to grab instead
+      if (live && !this.touched && !RM && HAND && this.ha > 0.02) {
+        g.save();
+        g.globalAlpha = this.ha;
+        g.translate(this.hx, this.hy);
+        if (this.hdown) {
+          g.beginPath(); g.arc(0, 0, 17, 0, Math.PI * 2);
+          g.strokeStyle = 'rgba(255,79,18,.9)'; g.lineWidth = 2; g.stroke();
+        } else g.translate(4, 7);
+        const sc = this.hdown ? 1.08 : 1.22;
+        g.scale(sc, sc); g.translate(-12.5, -3);
+        g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+        g.fillStyle = '#f6f3ec'; g.fill(HAND);
+        g.shadowColor = 'transparent';
+        g.strokeStyle = '#131411'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke(HAND);
+        g.restore();
+      } else if (live && !this.touched && RM) {
+        const p = N[N.length - 1];
+        g.beginPath(); g.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        g.strokeStyle = 'rgba(236,232,223,.7)'; g.lineWidth = 2; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]);
       }
     }
 
@@ -310,8 +391,8 @@
       c.addEventListener('pointerdown', (e) => {
         const m = this.pos(e), i = this.hit(m.x, m.y);
         if (i < 0) return;
+        this.endDemo(i);
         this.drag = { i, x: m.x, y: m.y, moved: false, id: e.pointerId };
-        this.touched = true;
         try { c.setPointerCapture(e.pointerId); } catch (_) {}
         c.style.cursor = 'grabbing';
         this.kick();
@@ -389,10 +470,25 @@
   if (playC) {
     const el = { reached: $('#roReached'), relays: $('#roRelays'), voice: $('#roVoice'), msg: $('#roMsg'), hint: $('#playHint'), spread: $('#spread'), out: $('#spreadOut') };
     const list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const ro = $('.readout'), sg = RM ? null : ghost(el.spread.parentElement);
+    if (sg) { sg.el.classList.add('live'); if (ro) ro.setAttribute('aria-live', 'off'); }   // quiet for screen readers while the demo plays
+    const syncSpread = () => { el.out.textContent = ((el.spread.value / 100) * 7).toFixed(1) + ' km'; };
     const mesh = new Mesh(playC, {
       interactive: true, spread: el.spread.value / 100,
       count: playC.getBoundingClientRect().width < 560 ? 6 : 8,   // fewer riders on a phone so labels stay readable
       onTouch: () => el.hint.classList.add('is-gone'),
+      onDemo: (T, m) => {                                   // the hand drags the real slider for a moment
+        if (!sg) return;
+        if (T > 10.6 && T < 16) {
+          const u = clamp((T - 11.4) / 4, 0, 1), sn = Math.sin(u * Math.PI * 2);
+          const v = Math.round(46 + (sn > 0 ? 42 : 24) * sn);
+          if (+el.spread.value !== v) { el.spread.value = v; m.spreadT = v / 100; syncSpread(); }
+          const w = el.spread.getBoundingClientRect().width;
+          sg.to(el.spread, (10 + ((v - 20) / 80) * (w - 20)) / w, 0.55);
+          sg.press(u > 0 && u < 1);
+        } else sg.hide();
+      },
+      onDemoEnd: () => { if (sg) sg.hide(); if (ro) ro.setAttribute('aria-live', 'polite'); },
       onState: (s) => {
         el.reached.textContent = `${s.reached} of ${s.total}`;
         el.reached.classList.toggle('is-warn', s.reached < s.total);
@@ -410,13 +506,11 @@
         el.msg.textContent = m;
       },
     });
-    const km = (v) => (v * 7).toFixed(1) + ' km';
-    const syncSpread = () => { el.out.textContent = km(el.spread.value / 100); };
-    el.spread.addEventListener('input', () => { mesh.setSpread(el.spread.value / 100); syncSpread(); el.hint.classList.add('is-gone'); });
+    el.spread.addEventListener('input', () => { mesh.endDemo(); mesh.setSpread(el.spread.value / 100); syncSpread(); el.hint.classList.add('is-gone'); });
     syncSpread();
-    $('#actDrop').addEventListener('click', () => { mesh.dropRelay(); el.hint.classList.add('is-gone'); });
-    $('#actDetour').addEventListener('click', () => { mesh.detour(); el.hint.classList.add('is-gone'); });
-    $('#actReset').addEventListener('click', () => { el.spread.value = 46; syncSpread(); mesh.reset(0.46); });
+    $('#actDrop').addEventListener('click', () => { mesh.endDemo(); mesh.dropRelay(); el.hint.classList.add('is-gone'); });
+    $('#actDetour').addEventListener('click', () => { mesh.endDemo(); mesh.detour(); el.hint.classList.add('is-gone'); });
+    $('#actReset').addEventListener('click', () => { mesh.endDemo(); el.spread.value = 46; syncSpread(); mesh.reset(0.46); });
   }
 
   /* ────────────────────────────────────────────────────────────
@@ -472,6 +566,7 @@
       kick();
     });
     size();
+    demoTaps(ns.parentElement, [{ el: ns, fx: 0.12, fy: 0.6 }], { passes: 4, every: 3400, watch: ns });
   }
 
   /* ── Fits your setup: headset picker and role picker ── */
@@ -489,6 +584,8 @@
       $$('.opt', opts).forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
     };
     opts.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) draw(b.dataset.k); });
+    const all = $$('.opt', opts), at = all.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+    demoTaps(opts, all.map((_, i) => ({ el: all[(at + 1 + i) % all.length] })), { every: 3600 });
   };
   picker('#gearOpts', '#gearChain', '#gearText', {
     intercom: { chain: ['Helmet intercom', 'Phone', '*Unit', '~Group'], text: 'Leave it paired to your phone the way it is now. The MotoMesh app brings the group’s voice in alongside your music and navigation.' },
@@ -519,6 +616,7 @@
       $('#pairCap').textContent = open ? 'Group screen, open mesh' : 'Group screen, private group';
     };
     segP.addEventListener('click', () => set(false));
+    demoTaps(segP.parentElement, [{ el: segO }, { el: segP }], { passes: 2, every: 3800 });
     segO.addEventListener('click', () => set(true));
     [segP, segO].forEach((b) => b.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -562,7 +660,7 @@
 
   const nav = $('#nav'), odo = $('#odo');
   const links = $$('.nav-links a');
-  const secs = links.map((a) => $(a.getAttribute('href')));
+  const secs = links.map((a) => { const h = a.getAttribute('href'); return h.length > 1 && h[0] === '#' ? $(h) : null; });   // links to other pages are not sections
   let ticking = false;
   const onScroll = () => {
     ticking = false;
@@ -573,7 +671,7 @@
     secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < window.innerHeight * 0.4) here = i; });
     const foot = $('#status');
     if (foot && foot.getBoundingClientRect().top < window.innerHeight * 0.4) here = -1;
-    links.forEach((a, i) => a.classList.toggle('is-here', i === here));
+    links.forEach((a, i) => { if (!a.hasAttribute('aria-current')) a.classList.toggle('is-here', i === here); });
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();

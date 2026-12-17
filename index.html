@@ -26,6 +26,7 @@
   <nav class="nav-links" aria-label="Sections">
     <a href="#mesh">The mesh</a>
     <a href="#unit">The unit</a>
+    <a href="app.html">The app</a>
     <a href="#fits">Your gear</a>
     <a href="#voice">Voice</a>
     <a href="#pairing">Pairing</a>
@@ -51,7 +52,7 @@
       <a class="btn" href="#mesh">Try the mesh</a>
       <a class="btn btn-ghost" href="#unit">See the unit</a>
     </div>
-    <p class="hero-try"><span class="try"><i></i>Try it</span> This page is hands-on. Wherever you see this tag you can drag, swipe or tap.</p>
+    <p class="hero-try"><span class="hand-ico" aria-hidden="true"><i></i><svg viewBox="0 0 28 34"><path d="M10 15V5.5a2.5 2.5 0 0 1 5 0V14l6.6 1.3a3 3 0 0 1 2.4 3.3l-.9 7.4A6 6 0 0 1 17.2 31h-3.4a6 6 0 0 1-4.7-2.3L3.6 21.6a2.2 2.2 0 0 1 3.3-2.9L10 21.5z"/></svg></span> This page is hands-on. Wherever the hand moves, you can do the same: drag, swipe or tap.</p>
   </div>
   <ul class="hero-facts wrap" aria-label="Key facts">
     <li><b>Any headset</b> you already own</li>
@@ -84,7 +85,7 @@
     <div class="plate reveal">
       <div class="plate-stage">
         <canvas id="playMesh" role="img" aria-label="Interactive diagram of a group of riders on a road connected by radio links. Use the buttons below to change the group."></canvas>
-        <p class="plate-hint" id="playHint"><span class="try"><i></i>Try it · drag a rider, or tap one to switch it off</span></p>
+        <p class="plate-hint" id="playHint">Drag a rider, or tap one to switch it off</p>
       </div>
       <div class="plate-side">
         <dl class="readout" aria-live="polite">
@@ -94,7 +95,6 @@
         </dl>
         <p class="readout-msg" id="roMsg">Voice is hopping through two riders to reach the tail.</p>
 
-        <p class="slider-try"><span class="try"><i></i>Try it · stretch the group</span></p>
         <label class="slider">
           
           <span>Group spread <output id="spreadOut">1.6 km</output></span>
@@ -190,7 +190,7 @@
         <p class="fig">Your gear</p>
         <h3>Nothing to upgrade</h3>
         <p>Whatever brand of helmet intercom or Bluetooth earphones you ride with today will work, exactly as it is. A group with five different headset brands talks as one.</p>
-        <p class="fit-q"><span class="try"><i></i>Try it</span> What's in your helmet?</p>
+        <p class="fit-q">What's in your helmet?</p>
         <div class="opts" role="group" aria-label="What's in your helmet?" id="gearOpts">
           <button type="button" class="opt" data-k="intercom" aria-pressed="true">Helmet intercom</button>
           <button type="button" class="opt" data-k="earbuds" aria-pressed="false">Bluetooth earbuds</button>
@@ -207,7 +207,7 @@
         <p class="fig">Your people</p>
         <h3>One unit, every role on the ride</h3>
         <p>The same unit works on its own, with no phone connected. Hand one to the backup car or the support crew and they are in the conversation with every rider.</p>
-        <p class="fit-q"><span class="try"><i></i>Try it</span> Who's carrying it?</p>
+        <p class="fit-q">Who's carrying it?</p>
         <div class="opts" role="group" aria-label="Who's carrying it?" id="roleOpts">
           <button type="button" class="opt" data-k="rider" aria-pressed="false">Rider</button>
           <button type="button" class="opt" data-k="car" aria-pressed="true">Backup car</button>
@@ -249,7 +249,6 @@
         <div class="wind-top">
           <h3>Wind noise, handled in the unit</h3>
           <button type="button" class="switch" id="nsSwitch" role="switch" aria-checked="true">
-            <span class="try"><i></i>Try it</span>
             <span class="switch-track"><span class="switch-thumb"></span></span>
             <span class="switch-label">Noise suppression <b id="nsState">on</b></span>
           </button>
@@ -293,7 +292,6 @@
       <p class="fig reveal">Fig. 04 — Groups</p>
       <h2 class="reveal">Ten riders paired before the engines warm up.</h2>
 
-      <p class="seg-try reveal"><span class="try"><i></i>Try it</span></p>
       <div class="seg reveal" role="tablist" aria-label="Group type">
         <button type="button" role="tab" aria-selected="true" id="segPrivate" aria-controls="panePrivate">Private group</button>
         <button type="button" role="tab" aria-selected="false" id="segOpen" aria-controls="paneOpen">Open mesh</button>
@@ -328,6 +326,18 @@
   </div>
 </section>
 
+<!-- ───────────── APP TEASER ───────────── -->
+<section class="app-teaser">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="fig">The app</p>
+      <h2>Plan it on the phone. See it on the bar.</h2>
+      <p>Search, routes, the whole group on a big map, messages and settings. Change something on the phone and the unit follows, and the other way round.</p>
+    </div>
+    <a class="btn reveal" href="app.html">See the app and unit working together</a>
+  </div>
+</section>
+
 <!-- ───────────── SPECS ───────────── -->
 <section class="specs" id="specs">
   <div class="wrap">
@@ -354,7 +364,7 @@
         <tr><th scope="row">Privacy</th><td>Encrypted voice in private groups. QR or button pairing. 8 open channels for public rides.</td></tr>
         <tr><th scope="row">Display</th><td>1.75″ round touchscreen.</td></tr>
         <tr><th scope="row">Navigation</th><td>Heading-up map, turn banner, riders on the map, shared group route and meeting pin. Map tiles cached on microSD.</td></tr>
-        <tr><th scope="row">Phone link</th><td>Wireless link to your phone for music, calls and navigation. Android app today.</td></tr>
+        <tr><th scope="row">Phone link</th><td>Wireless link to your phone for music, calls and navigation. Android app today. <a href="app.html">See the app</a>.</td></tr>
         <tr><th scope="row">Battery</th><td>2500 mAh rechargeable lithium-ion.</td></tr>
         <tr><th scope="row">Audio</th><td>Built-in speaker and two microphones, or your own earbuds through the phone.</td></tr>
       </tbody>

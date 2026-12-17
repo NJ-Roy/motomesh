@@ -472,13 +472,33 @@
     $('#uSetNote').textContent = S.relay ? 'Your unit passes voice along for riders who are out of each other’s range.' : 'Your unit only talks and listens. Other riders will not be relayed through you.';
   });
 
-  if (ex.hint) ex.hint.innerHTML = '<span class="try"><i></i>Try it \u00b7 swipe the screen, tap the buttons</span>';
+  if (ex.hint) ex.hint.textContent = 'Swipe the screen. Hold the button to talk.';
 
-  // first-time visitors: the screen peeks at the next page until someone touches it
-  let touchedUI = false;
-  ui.addEventListener('pointerdown', () => { touchedUI = true; host.classList.remove('nudge'); }, true);
+  // first-time visitors: a hand swipes the screen, then holds the talk button, until someone touches it
+  const G = window.MMGhost && !RM ? window.MMGhost(host) : null;
+  let touchedUI = false, cue = 0, cueTalk = false, cueT = [];
+  const later = (fn, ms) => cueT.push(setTimeout(fn, ms));
+  ui.addEventListener('pointerdown', () => {
+    touchedUI = true; host.classList.remove('nudge');
+    cueT.forEach(clearTimeout); cueT = [];
+    if (G) G.hide();
+    if (cueTalk) { cueTalk = false; stopTalk(); }
+  }, true);
   track.addEventListener('animationend', () => host.classList.remove('nudge'));
-  if (!RM) setInterval(() => { if (visible && !touchedUI && S.page === 0 && !document.hidden) host.classList.add('nudge'); }, 5000);
+  if (G) setInterval(() => {
+    if (!visible || touchedUI || S.page !== 0 || document.hidden || S.talking) return;
+    if (cue++ % 2 === 0) {                                  // swipe towards the next screen
+      G.to(ui, 0.74, 0.3);
+      later(() => { G.press(true); G.to(ui, 0.44, 0.3); host.classList.add('nudge'); }, 500);
+      later(() => { G.press(false); }, 1500);
+      later(() => G.hide(), 1900);
+    } else {                                                // press and hold the talk button
+      G.to(ptt, 0.5, 0.62);
+      later(() => { G.press(true); if (!S.talker && S.mode === 'ptt') { cueTalk = true; startTalk(); } }, 850);
+      later(() => { G.press(false); if (cueTalk) { cueTalk = false; stopTalk(); } }, 2500);
+      later(() => G.hide(), 2900);
+    }
+  }, 4600);
   paint();
   go(0, true);
 })();

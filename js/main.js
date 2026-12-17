@@ -279,6 +279,19 @@
         }
         g.globalAlpha = 1;
       }
+
+      // until someone touches the diagram, point at a rider they can grab
+      if (live && !this.touched) {
+        const p = N[N.length - 1], pulse = RM ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.2);
+        g.beginPath(); g.arc(p.x, p.y, 19 + pulse * 7, 0, Math.PI * 2);
+        g.strokeStyle = `rgba(236,232,223,${0.85 - pulse * 0.5})`; g.lineWidth = 2; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]);
+        const ly = p.y + 44;
+        g.font = '600 12px "IBM Plex Mono", ui-monospace, monospace';
+        const w = g.measureText('DRAG ME').width + 18;
+        g.fillStyle = C.signal; g.beginPath(); g.roundRect(p.x - w / 2, ly - 4, w, 22, 11); g.fill();
+        g.fillStyle = '#160700'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('DRAG ME', p.x, ly + 1);
+        g.beginPath(); g.moveTo(p.x, ly - 4); g.lineTo(p.x, p.y + 30); g.strokeStyle = C.signal; g.lineWidth = 1.5; g.stroke();
+      }
     }
 
     /* interaction */
@@ -298,6 +311,7 @@
         const m = this.pos(e), i = this.hit(m.x, m.y);
         if (i < 0) return;
         this.drag = { i, x: m.x, y: m.y, moved: false, id: e.pointerId };
+        this.touched = true;
         try { c.setPointerCapture(e.pointerId); } catch (_) {}
         c.style.cursor = 'grabbing';
         this.kick();

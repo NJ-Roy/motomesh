@@ -51,6 +51,7 @@
       <a class="btn" href="#mesh">Try the mesh</a>
       <a class="btn btn-ghost" href="#unit">See the unit</a>
     </div>
+    <p class="hero-try"><span class="try"><i></i>Try it</span> This page is hands-on. Wherever you see this tag you can drag, swipe or tap.</p>
   </div>
   <ul class="hero-facts wrap" aria-label="Key facts">
     <li><b>Any headset</b> you already own</li>
@@ -83,7 +84,7 @@
     <div class="plate reveal">
       <div class="plate-stage">
         <canvas id="playMesh" role="img" aria-label="Interactive diagram of a group of riders on a road connected by radio links. Use the buttons below to change the group."></canvas>
-        <p class="plate-hint" id="playHint">Drag a rider · tap to switch off</p>
+        <p class="plate-hint" id="playHint"><span class="try"><i></i>Try it · drag a rider, or tap one to switch it off</span></p>
       </div>
       <div class="plate-side">
         <dl class="readout" aria-live="polite">
@@ -93,7 +94,9 @@
         </dl>
         <p class="readout-msg" id="roMsg">Voice is hopping through two riders to reach the tail.</p>
 
+        <p class="slider-try"><span class="try"><i></i>Try it · stretch the group</span></p>
         <label class="slider">
+          
           <span>Group spread <output id="spreadOut">1.6 km</output></span>
           <input type="range" id="spread" min="20" max="100" value="46" aria-label="How far the group is spread out">
           <span class="slider-ends"><i>Tight</i><i>Strung out</i></span>
@@ -187,7 +190,7 @@
         <p class="fig">Your gear</p>
         <h3>Nothing to upgrade</h3>
         <p>Whatever brand of helmet intercom or Bluetooth earphones you ride with today will work, exactly as it is. A group with five different headset brands talks as one.</p>
-        <p class="fit-q">What's in your helmet?</p>
+        <p class="fit-q"><span class="try"><i></i>Try it</span> What's in your helmet?</p>
         <div class="opts" role="group" aria-label="What's in your helmet?" id="gearOpts">
           <button type="button" class="opt" data-k="intercom" aria-pressed="true">Helmet intercom</button>
           <button type="button" class="opt" data-k="earbuds" aria-pressed="false">Bluetooth earbuds</button>
@@ -204,7 +207,7 @@
         <p class="fig">Your people</p>
         <h3>One unit, every role on the ride</h3>
         <p>The same unit works on its own, with no phone connected. Hand one to the backup car or the support crew and they are in the conversation with every rider.</p>
-        <p class="fit-q">Who's carrying it?</p>
+        <p class="fit-q"><span class="try"><i></i>Try it</span> Who's carrying it?</p>
         <div class="opts" role="group" aria-label="Who's carrying it?" id="roleOpts">
           <button type="button" class="opt" data-k="rider" aria-pressed="false">Rider</button>
           <button type="button" class="opt" data-k="car" aria-pressed="true">Backup car</button>
@@ -246,6 +249,7 @@
         <div class="wind-top">
           <h3>Wind noise, handled in the unit</h3>
           <button type="button" class="switch" id="nsSwitch" role="switch" aria-checked="true">
+            <span class="try"><i></i>Try it</span>
             <span class="switch-track"><span class="switch-thumb"></span></span>
             <span class="switch-label">Noise suppression <b id="nsState">on</b></span>
           </button>
@@ -289,6 +293,7 @@
       <p class="fig reveal">Fig. 04 — Groups</p>
       <h2 class="reveal">Ten riders paired before the engines warm up.</h2>
 
+      <p class="seg-try reveal"><span class="try"><i></i>Try it</span></p>
       <div class="seg reveal" role="tablist" aria-label="Group type">
         <button type="button" role="tab" aria-selected="true" id="segPrivate" aria-controls="panePrivate">Private group</button>
         <button type="button" role="tab" aria-selected="false" id="segOpen" aria-controls="paneOpen">Open mesh</button>

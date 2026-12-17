@@ -29,19 +29,24 @@
       tries: ['Drag the brightness slider and watch the screen', 'Switch Talk through to Phone, then swipe back to Talk', 'Scroll down for the relay switch'] },
   ];
 
+  // s = how far along the route a rider is from you, in metres (+ ahead, - behind)
   const RIDERS = [
-    { n: 'Priya', via: 'direct', x: -560, y: 120, w: 0.41, p: 0.3 },
-    { n: 'Amit', via: 'direct', x: -800, y: 820, w: 0.33, p: 1.7 },
-    { n: 'Kiran', via: '1 relay', x: -900, y: 1500, w: 0.29, p: 2.9 },
-    { n: 'Sam', via: '2 relays', x: 6800, y: 1500, w: 0.24, p: 4.1 },
-    { n: 'Dev', via: '1 relay', x: 700, y: -2100, w: 0.37, p: 5.2 },
-    { n: 'Meera', via: 'direct', x: 900, y: 350, w: 0.45, p: 0.9 },
+    { n: 'Priya', via: 'direct', s: -260, w: 0.41, p: 0.3 },
+    { n: 'Amit', via: 'direct', s: 640, w: 0.33, p: 1.7 },
+    { n: 'Kiran', via: '1 relay', s: -900, w: 0.29, p: 2.9 },
+    { n: 'Sam', via: '2 relays', s: 6900, w: 0.24, p: 4.1 },
+    { n: 'Dev', via: '1 relay', s: -2100, w: 0.37, p: 5.2 },
+    { n: 'Meera', via: 'direct', s: 1150, w: 0.45, p: 0.9 },
   ];
-  // where a rider is right now. Everyone drifts a little, the way a real group does
-  const where = (r, t) => ({
-    x: r.x * (1 + 0.1 * Math.sin(t * r.w + r.p)) + 45 * Math.sin(t * r.w * 0.9 + r.p * 2),
-    y: r.y * (1 + 0.12 * Math.sin(t * r.w * 0.8 + r.p)) + 30 * Math.cos(t * r.w * 1.3 + r.p),
-  });
+  // Where a rider is right now, relative to you (x = to your right, y = ahead).
+  // Everyone is on the same route: ahead of you they follow it round the next turn,
+  // behind you they are still on the road you just came down.
+  const where = (r, t) => {
+    const s = r.s * (1 + 0.12 * Math.sin(t * r.w + r.p)) + 30 * Math.sin(t * r.w * 1.7 + r.p * 2);
+    if (s >= 0) return (SCN[M.mode].nav !== false && s > M.dist) ? { x: s - M.dist, y: M.dist } : { x: 0, y: s };
+    const b = -s;
+    return b <= M.since ? { x: 0, y: -b } : { x: b - M.since, y: -M.since };
+  };
   // straight-line distance from you to that rider, however the voice gets there
   const fmt = (m) => m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1) + ' km';
   const clock = () => (RM ? 0 : performance.now() / 1000);
@@ -116,7 +121,7 @@
           <circle cx="233" cy="336" r="19" fill="#fff"/><circle cx="233" cy="336" r="15" fill="#2563eb"/>
           <path d="M226 340l7-8 7 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <div id="uMapRiders">${RIDERS.map((r) => `<div class="u-rider" data-n="${r.n}"><i></i><span></span></div>`).join('')}</div>
+        <div id="uMapRiders">${RIDERS.map((r) => `<div class="u-rider${RIDERS.indexOf(r) % 2 ? ' lft' : ''}" data-n="${r.n}"><i></i><span></span></div>`).join('')}</div>
         <div class="u-banner" id="uBanner">${ico.turn}<div><b id="uDist">1.7 km</b><span>Ring Road</span></div></div>
         <div class="u-then" id="uThen">Then ${ico.then}</div>
         <div class="u-talkchip" id="uChip"></div>
@@ -330,7 +335,7 @@
     cruise: { start: 1700, stop: 1000 }, turn: { start: 450, stop: 12 },
     after: { start: 70, rot: true, until: 1250 }, riders: { nav: false },
   };
-  const M = { mode: 'live', dist: 1700, z: Z0, a: 0, H: 0, odo: 0, phase: 'go', turned: false };
+  const M = { mode: 'live', dist: 1700, z: Z0, a: 0, odo: 0, since: 9000, phase: 'go', turned: false };
   const world = $('#uWorld'), zoomG = $('#uZoom'), roads = $('#uRoads'), navG = $('#uNav'), crossA = $('#uCrossA'), crossB = $('#uCrossB');
   const route = $('#uRoute'), route2 = $('#uRoute2'), distEl = $('#uDist'), eta = $('#uEta'), banner = $('#uBanner'), thenEl = $('#uThen'), callEl = $('#uCall');
   const dotsEl = $$('#uMapRiders .u-rider').map((el) => ({ el, label: $('span', el), r: RIDERS.find((r) => r.n === el.dataset.n) }));
@@ -339,7 +344,7 @@
 
   function restart() {
     const c = SCN[M.mode];
-    M.dist = c.start ?? M.dist; M.phase = 'go'; M.a = 0; M.turned = false;
+    M.dist = c.start ?? M.dist; M.phase = 'go'; M.a = 0; M.turned = false; M.since = 9000;
     if (!RM) { world.classList.remove('blink'); void world.getBoundingClientRect(); world.classList.add('blink'); }
   }
   function setScene(k) {
@@ -353,13 +358,13 @@
     if (!nav) M.odo += 30 * dt;
     else if (M.phase === 'go') {
       const v = M.dist < 450 ? 38 : 85;              // time-lapse: slower near the turn so you can watch it
-      M.dist -= v * dt; M.odo += v * dt;
+      M.dist -= v * dt; M.odo += v * dt; M.since += v * dt;
       if (c.rot && M.dist <= 0) { M.dist = 0; M.phase = 'rot'; }
       else if (!c.rot && M.dist <= c.stop) restart();
       else if (c.until && M.turned && M.dist <= c.until) restart();
     } else {                                           // taking the turn: the map swings round to the new heading
       M.a += dt * 1.4; M.odo += 18 * dt;
-      if (M.a >= Math.PI / 2) { M.H += Math.PI / 2; M.a = 0; M.dist = 1700; M.phase = 'go'; M.turned = true; world.classList.remove('blink'); void world.getBoundingClientRect(); world.classList.add('blink'); }
+      if (M.a >= Math.PI / 2) { M.a = 0; M.dist = 1700; M.since = 0; M.phase = 'go'; M.turned = true; world.classList.remove('blink'); void world.getBoundingClientRect(); world.classList.add('blink'); }
     }
     const zt = !nav ? 0.08 : M.phase === 'rot' ? 0.34 : M.dist < 450 ? 0.34 - 0.23 * clamp((M.dist - 120) / 330, 0, 1) : Z0;
     M.z += (zt - M.z) * Math.min(1, dt * 2.4);
@@ -378,7 +383,7 @@
       crossB.setAttribute('y', (y - 10 * k).toFixed(1)); crossB.setAttribute('height', (20 * k).toFixed(1));
     }
     // riders: same positions the Riders list uses, turned to your heading
-    const t = clock(), A = M.H + M.a, ca = Math.cos(A), sa = Math.sin(A);
+    const t = clock(), A = M.a, ca = Math.cos(A), sa = Math.sin(A);
     const text = force || t - textAt > 0.3;
     for (const o of dotsEl) {
       const p = where(o.r, t), rx = p.x * ca - p.y * sa, ry = p.x * sa + p.y * ca;
@@ -467,7 +472,13 @@
     $('#uSetNote').textContent = S.relay ? 'Your unit passes voice along for riders who are out of each other’s range.' : 'Your unit only talks and listens. Other riders will not be relayed through you.';
   });
 
-  if (ex.hint) ex.hint.textContent = 'This is the unit’s screen. Swipe it, tap it, try it.';
+  if (ex.hint) ex.hint.innerHTML = '<span class="try"><i></i>Try it \u00b7 swipe the screen, tap the buttons</span>';
+
+  // first-time visitors: the screen peeks at the next page until someone touches it
+  let touchedUI = false;
+  ui.addEventListener('pointerdown', () => { touchedUI = true; host.classList.remove('nudge'); }, true);
+  track.addEventListener('animationend', () => host.classList.remove('nudge'));
+  if (!RM) setInterval(() => { if (visible && !touchedUI && S.page === 0 && !document.hidden) host.classList.add('nudge'); }, 5000);
   paint();
   go(0, true);
 })();

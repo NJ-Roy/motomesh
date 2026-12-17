@@ -17,10 +17,10 @@
       tries: ['Press and hold the big button', 'Switch to Hands-free, then tap to mute', 'Try talking while someone else is speaking'] },
     { id: 'map', name: 'Map', title: 'Navigation with your group on it',
       text: 'A heading-up map with your route, the next turn and every rider in the group. The map is stored on the unit, so it keeps moving with no signal.',
-      tries: ['Hold the mic to talk without leaving the map', 'Long-press PIN to share a meeting point', 'Watch the turn banner count down'] },
+      tries: ['Pick a scene above to see each behaviour on its own', 'Hold the mic to talk without leaving the map', 'Long-press PIN to share a meeting point'] },
     { id: 'riders', name: 'Riders', title: 'Who is out there, and how far',
-      text: 'Everyone in the mesh in one list: whether you reach them directly or through other riders, how far away they are, and who is talking right now.',
-      tries: ['Scroll the list', 'Watch the highlight follow whoever is talking'] },
+      text: 'Everyone in the mesh in one list. The distance is always the straight line from you to that rider, worked out on your unit, whether their voice reaches you directly or through other riders.',
+      tries: ['Watch the distances change as the group moves', 'Scroll the list', 'Watch the highlight follow whoever is talking'] },
     { id: 'group', name: 'Group', title: 'Private or open, your call',
       text: 'Start a private group and let the others scan the code, or drop onto one of eight open channels for a public ride.',
       tries: ['Tap Host to let riders join', 'Pick an open channel with the arrows, then tap Use', 'Tap Join to look for a host'] },
@@ -30,10 +30,21 @@
   ];
 
   const RIDERS = [
-    { n: 'Priya', via: 'direct', d: '260 m' }, { n: 'Amit', via: 'direct', d: '1.0 km' },
-    { n: 'Kiran', via: '1 relay', d: '1.0 km' }, { n: 'Sam', via: '2 relays', d: '7.4 km' },
-    { n: 'Dev', via: '1 relay', d: '2.2 km' }, { n: 'Meera', via: 'direct', d: '640 m' },
+    { n: 'Priya', via: 'direct', x: -560, y: 120, w: 0.41, p: 0.3 },
+    { n: 'Amit', via: 'direct', x: -800, y: 820, w: 0.33, p: 1.7 },
+    { n: 'Kiran', via: '1 relay', x: -900, y: 1500, w: 0.29, p: 2.9 },
+    { n: 'Sam', via: '2 relays', x: 6800, y: 1500, w: 0.24, p: 4.1 },
+    { n: 'Dev', via: '1 relay', x: 700, y: -2100, w: 0.37, p: 5.2 },
+    { n: 'Meera', via: 'direct', x: 900, y: 350, w: 0.45, p: 0.9 },
   ];
+  // where a rider is right now. Everyone drifts a little, the way a real group does
+  const where = (r, t) => ({
+    x: r.x * (1 + 0.1 * Math.sin(t * r.w + r.p)) + 45 * Math.sin(t * r.w * 0.9 + r.p * 2),
+    y: r.y * (1 + 0.12 * Math.sin(t * r.w * 0.8 + r.p)) + 30 * Math.cos(t * r.w * 1.3 + r.p),
+  });
+  // straight-line distance from you to that rider, however the voice gets there
+  const fmt = (m) => m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1) + ' km';
+  const clock = () => (RM ? 0 : performance.now() / 1000);
 
   const S = { page: 0, mode: 'ptt', talking: false, muted: false, talker: null, route: 'unit',
               power: 0, relay: true, group: 'private', ch: 1, pick: 1, groupMsg: '', pin: false };
@@ -89,33 +100,36 @@
       <section class="ui-page u-map" aria-label="Map screen">
         <svg class="u-mapsvg" viewBox="0 0 466 466" aria-hidden="true">
           <rect width="466" height="466" fill="#e7edee"/>
-          <g stroke="#fff" stroke-width="13" stroke-linecap="butt">
-            <path d="M118 0V466M350 0V466" opacity=".9"/>
-            <g id="uRoads"><path d="M0 -140H466M0 20H466M0 180H466M0 340H466M0 500H466"/></g>
-            <path d="M233 0V466" stroke-width="20"/>
+          <g id="uWorld">
+            <g id="uZoom" stroke="#fff" stroke-linecap="butt">
+              <path stroke-width="13" opacity=".9" d="M-580 -1200V1700M-347 -1200V1700M-114 -1200V1700M118 -1200V1700M350 -1200V1700M583 -1200V1700M816 -1200V1700M1049 -1200V1700"/>
+              <g id="uRoads" stroke-width="13"><path d="${Array.from({ length: 19 }, (_, i) => `M-1200 ${-1260 + i * 160}H1700`).join('')}"/></g>
+              <path stroke-width="20" d="M233 -1200V1700"/>
+            </g>
+            <g id="uNav">
+              <rect id="uCrossA" x="-1200" width="2900" fill="#cfe6f3"/><rect id="uCrossB" x="-1200" width="2900" fill="#fff"/>
+              <path id="uRoute" fill="none" stroke="#1d5fd6" stroke-width="22" stroke-linejoin="round"/>
+              <path id="uRoute2" fill="none" stroke="#3b82f6" stroke-width="15" stroke-linejoin="round"/>
+            </g>
+            <g id="uPinMark" style="display:none"><circle cx="150" cy="250" r="11" fill="#e5484d" stroke="#fff" stroke-width="3"/><circle cx="150" cy="250" r="4" fill="#fff"/></g>
           </g>
-          <g id="uCross"><rect x="0" y="-13" width="466" height="26" fill="#cfe6f3"/><rect x="0" y="-10" width="466" height="20" fill="#fff"/></g>
-          <path id="uRoute" d="M233 466V200H480" fill="none" stroke="#1d5fd6" stroke-width="22" stroke-linejoin="round"/>
-          <path id="uRoute2" d="M233 466V200H480" fill="none" stroke="#3b82f6" stroke-width="15" stroke-linejoin="round"/>
-          <g id="uPinMark" style="display:none"><circle cx="150" cy="250" r="11" fill="#e5484d" stroke="#fff" stroke-width="3"/><circle cx="150" cy="250" r="4" fill="#fff"/></g>
           <circle cx="233" cy="336" r="19" fill="#fff"/><circle cx="233" cy="336" r="15" fill="#2563eb"/>
           <path d="M226 340l7-8 7 8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <div class="u-rider" style="left:398px;top:182px"><i></i><span>Amit 750 m</span></div>
-        <div class="u-rider" style="left:120px;top:206px"><i></i><span>Kiran 1.1 km</span></div>
-        <div class="u-rider" style="left:384px;top:330px"><i></i><span>Sam 7.7 km</span></div>
-        <div class="u-banner">${ico.turn}<div><b id="uDist">1.7 km</b><span>Ring Road</span></div></div>
-        <div class="u-then">Then ${ico.then}</div>
+        <div id="uMapRiders">${RIDERS.map((r) => `<div class="u-rider" data-n="${r.n}"><i></i><span></span></div>`).join('')}</div>
+        <div class="u-banner" id="uBanner">${ico.turn}<div><b id="uDist">1.7 km</b><span>Ring Road</span></div></div>
+        <div class="u-then" id="uThen">Then ${ico.then}</div>
         <div class="u-talkchip" id="uChip"></div>
         <button type="button" class="u-pin" id="uPin" aria-label="Share a meeting point">${ico.nav}<span>PIN</span></button>
         <button type="button" class="u-mic" id="uMic" aria-label="Hold to talk">${ico.mic}</button>
         <div class="u-eta" id="uEta">12 min - 4.3 km</div>
+        <div class="u-call" id="uCall"><p>Incoming call</p><b>Mom</b><div><button type="button" id="uReject">Reject</button><button type="button" id="uAnswer">Answer</button></div></div>
       </section>
 
       <section class="ui-page u-riders" aria-label="Riders screen">
         <h4 class="u-title u-title-sm">Riders (${RIDERS.length})</h4>
         <div class="u-scroll" id="uRiders">
-          ${RIDERS.map((r) => `<div class="u-row" data-n="${r.n}"><i></i><div><b>${r.n}<em>${ico.spk}</em></b><span>${r.via} - ${r.d}</span></div></div>`).join('')}
+          ${RIDERS.map((r) => `<div class="u-row" data-n="${r.n}"><i></i><div><b>${r.n}<em>${ico.spk}</em></b><span>${r.via} - <u></u></span></div></div>`).join('')}
         </div>
       </section>
 
@@ -177,7 +191,13 @@
     });
     ex.tabs.appendChild(b);
   });
-  if (ex.states) ex.states.innerHTML = '<span class="ex-live"><i></i>Live screen</span>';
+  const SCENES = [['live', 'Live ride'], ['cruise', 'Cruising'], ['turn', 'Turn ahead'], ['after', 'After the turn'], ['riders', 'Riders only'], ['call', 'Incoming call']];
+  function paintStates() {
+    if (!ex.states) return;
+    if (S.page !== 1) { ex.states.innerHTML = '<span class="ex-live"><i></i>Live screen</span>'; return; }
+    ex.states.innerHTML = SCENES.map(([k, l]) => `<button type="button" class="chip" data-scene="${k}" aria-pressed="${M.mode === k}">${l}</button>`).join('');
+  }
+  if (ex.states) ex.states.addEventListener('click', (e) => { const b = e.target.closest('[data-scene]'); if (b) setScene(b.dataset.scene); });
 
   function go(p, instant) {
     const changed = p !== S.page;
@@ -195,6 +215,7 @@
     ex.text.textContent = pg.text;
     ex.notes.innerHTML = pg.tries.map((n) => `<li>${n}</li>`).join('');
     if (changed) stopTalk();
+    paintStates();
     tickMap();
   }
 
@@ -302,32 +323,98 @@
     else if (ph === 7 && S.talker) { S.talker = null; paint(); }
   }, 1000);
 
-  /* ── map ── */
-  const roads = $('#uRoads'), cross = $('#uCross'), route = $('#uRoute'), route2 = $('#uRoute2'), distEl = $('#uDist'), eta = $('#uEta');
-  let mapRaf = 0, dist = 1700, mapLast = 0;
-  function drawMap() {
-    const y = 336 - dist * 0.11;                                  // where the turn is on screen
-    const d = `M233 480V${y.toFixed(1)}H480`;
-    route.setAttribute('d', d); route2.setAttribute('d', d);
-    cross.setAttribute('transform', `translate(0 ${y.toFixed(1)})`);
-    roads.setAttribute('transform', `translate(0 ${((1700 - dist) * 0.11 % 160).toFixed(1)})`);
-    distEl.textContent = dist >= 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.max(10, Math.round(dist / 10) * 10) + ' m';
-    eta.textContent = `${Math.ceil(9 + dist / 560)} min - ${(2.6 + dist / 1000).toFixed(1)} km`;
+  /* ── map: a small moving world, drawn heading-up like the unit does ── */
+  const Z0 = 0.11;                                   // screen pixels per metre when cruising
+  const SCN = {
+    live: { start: 1700, rot: true }, call: { start: 1700, rot: true },
+    cruise: { start: 1700, stop: 1000 }, turn: { start: 450, stop: 12 },
+    after: { start: 70, rot: true, until: 1250 }, riders: { nav: false },
+  };
+  const M = { mode: 'live', dist: 1700, z: Z0, a: 0, H: 0, odo: 0, phase: 'go', turned: false };
+  const world = $('#uWorld'), zoomG = $('#uZoom'), roads = $('#uRoads'), navG = $('#uNav'), crossA = $('#uCrossA'), crossB = $('#uCrossB');
+  const route = $('#uRoute'), route2 = $('#uRoute2'), distEl = $('#uDist'), eta = $('#uEta'), banner = $('#uBanner'), thenEl = $('#uThen'), callEl = $('#uCall');
+  const dotsEl = $$('#uMapRiders .u-rider').map((el) => ({ el, label: $('span', el), r: RIDERS.find((r) => r.n === el.dataset.n) }));
+  const listEl = $$('#uRiders .u-row').map((el) => ({ out: $('u', el), r: RIDERS.find((r) => r.n === el.dataset.n) }));
+  let mapRaf = 0, mapLast = 0, textAt = 0;
+
+  function restart() {
+    const c = SCN[M.mode];
+    M.dist = c.start ?? M.dist; M.phase = 'go'; M.a = 0; M.turned = false;
+    if (!RM) { world.classList.remove('blink'); void world.getBoundingClientRect(); world.classList.add('blink'); }
   }
+  function setScene(k) {
+    M.mode = k; restart();
+    callEl.classList.toggle('on', k === 'call');
+    if (RM) { M.dist = { cruise: 1500, turn: 180, after: 1500 }[k] ?? 900; M.z = k === 'riders' ? 0.08 : k === 'turn' ? 0.3 : Z0; }
+    paintStates(); drawMap(0, true); tickMap();
+  }
+  function stepMap(dt) {
+    const c = SCN[M.mode], nav = c.nav !== false;
+    if (!nav) M.odo += 30 * dt;
+    else if (M.phase === 'go') {
+      const v = M.dist < 450 ? 38 : 85;              // time-lapse: slower near the turn so you can watch it
+      M.dist -= v * dt; M.odo += v * dt;
+      if (c.rot && M.dist <= 0) { M.dist = 0; M.phase = 'rot'; }
+      else if (!c.rot && M.dist <= c.stop) restart();
+      else if (c.until && M.turned && M.dist <= c.until) restart();
+    } else {                                           // taking the turn: the map swings round to the new heading
+      M.a += dt * 1.4; M.odo += 18 * dt;
+      if (M.a >= Math.PI / 2) { M.H += Math.PI / 2; M.a = 0; M.dist = 1700; M.phase = 'go'; M.turned = true; world.classList.remove('blink'); void world.getBoundingClientRect(); world.classList.add('blink'); }
+    }
+    const zt = !nav ? 0.08 : M.phase === 'rot' ? 0.34 : M.dist < 450 ? 0.34 - 0.23 * clamp((M.dist - 120) / 330, 0, 1) : Z0;
+    M.z += (zt - M.z) * Math.min(1, dt * 2.4);
+  }
+  function drawMap(dt, force) {
+    const nav = SCN[M.mode].nav !== false, k = M.z / Z0;
+    world.setAttribute('transform', `rotate(${(-M.a * 180 / Math.PI).toFixed(2)} 233 336)`);
+    zoomG.setAttribute('transform', `translate(233 336) scale(${k.toFixed(4)}) translate(-233 -336)`);
+    roads.setAttribute('transform', `translate(0 ${((M.odo * Z0) % 160).toFixed(1)})`);
+    navG.style.display = nav ? '' : 'none';
+    banner.style.display = thenEl.style.display = eta.style.display = nav ? '' : 'none';
+    if (nav) {
+      const y = 336 - M.dist * M.z, d = `M233 1100V${y.toFixed(1)}H1700`;
+      route.setAttribute('d', d); route2.setAttribute('d', d);
+      crossA.setAttribute('y', (y - 13 * k).toFixed(1)); crossA.setAttribute('height', (26 * k).toFixed(1));
+      crossB.setAttribute('y', (y - 10 * k).toFixed(1)); crossB.setAttribute('height', (20 * k).toFixed(1));
+    }
+    // riders: same positions the Riders list uses, turned to your heading
+    const t = clock(), A = M.H + M.a, ca = Math.cos(A), sa = Math.sin(A);
+    const text = force || t - textAt > 0.3;
+    for (const o of dotsEl) {
+      const p = where(o.r, t), rx = p.x * ca - p.y * sa, ry = p.x * sa + p.y * ca;
+      let sx = 233 + rx * M.z, sy = 336 - ry * M.z;
+      const dx = sx - 233, dy = sy - 233, far = Math.hypot(dx, dy);
+      const rim = far > 184;                           // off the screen: park on the rim, pointing the way
+      if (rim) { sx = 233 + dx / far * 184; sy = 233 + dy / far * 184; }
+      o.el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+      o.el.classList.toggle('rim', rim);
+      o.el.classList.toggle('below', sy < 190 && nav);
+      if (text) o.label.textContent = `${o.r.n} ${fmt(Math.hypot(p.x, p.y))}`;
+    }
+    if (text) {
+      textAt = t;
+      if (nav) {
+        distEl.textContent = M.phase === 'rot' ? 'Now' : M.dist >= 1000 ? (M.dist / 1000).toFixed(1) + ' km' : Math.max(10, Math.round(M.dist / 10) * 10) + ' m';
+        eta.textContent = `${Math.ceil(9 + M.dist / 560)} min - ${(2.6 + M.dist / 1000).toFixed(1)} km`;
+      }
+    }
+  }
+  function paintList() { const t = clock(); for (const o of listEl) { const p = where(o.r, t); o.out.textContent = fmt(Math.hypot(p.x, p.y)); } }
   function mapLoop(now) {
     mapRaf = 0;
     const dt = Math.min(0.05, (now - mapLast) / 1000); mapLast = now;
-    dist -= dt * (dist < 320 ? 45 : 85);
-    if (dist <= 0) dist = 1700;
-    drawMap();
+    stepMap(dt); drawMap(dt);
     tickMap();
   }
   function tickMap() {
     if (mapRaf || RM || !visible || S.page !== 1) return;
     mapLast = performance.now(); mapRaf = requestAnimationFrame(mapLoop);
   }
-  if (RM) dist = 280;
-  drawMap();
+  if (RM) M.dist = 900;
+  drawMap(0, true); paintList();
+  if (!RM) setInterval(() => { if (visible && !document.hidden && S.page !== 1) paintList(); }, 400);
+  $('#uAnswer').addEventListener('click', () => { callEl.classList.remove('on'); toast('Call answered on your headset'); if (M.mode === 'call') { M.mode = 'live'; paintStates(); } });
+  $('#uReject').addEventListener('click', () => { callEl.classList.remove('on'); toast('Call rejected'); if (M.mode === 'call') { M.mode = 'live'; paintStates(); } });
 
   const pin = $('#uPin'); let pinT = 0;
   function cancelPin() { clearTimeout(pinT); pinT = 0; pin.classList.remove('hold'); }

@@ -296,10 +296,26 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .u-banner b { display: block; font-size: 28px; font-weight: 500; line-height: 1.15; }
 .u-banner span { font-size: 16px; }
 .u-then { position: absolute; left: 108px; top: 124px; height: 30px; padding: 0 12px; border-radius: 0 0 10px 10px; background: #166534; display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.u-talkchip { position: absolute; left: 258px; top: 134px; height: 34px; padding: 0 14px; border-radius: 17px; background: #b7791f; display: flex; align-items: center; gap: 8px; font-size: 16px; opacity: 0; transition: opacity .2s; }
+.u-talkchip { position: absolute; z-index: 1; left: 258px; top: 134px; height: 34px; padding: 0 14px; border-radius: 17px; background: #b7791f; display: flex; align-items: center; gap: 8px; font-size: 16px; opacity: 0; transition: opacity .2s; }
 .u-talkchip.on { opacity: 1; }
 .u-talkchip.tx { background: #e5484d; }
-.u-rider { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: none; }
+#uMapRiders { position: absolute; inset: 0; pointer-events: none; }
+.u-rider { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.u-rider i { position: absolute; left: -11px; top: -11px; }
+.u-rider span { position: absolute; left: 0; top: 15px; transform: translateX(-50%); }
+.u-rider.below span { top: 15px; }
+.u-rider.rim i { width: 13px; height: 13px; left: -9px; top: -9px; background: #16a34a; }
+.u-rider.rim span { background: #1f2937; font-size: 12.5px; }
+#uWorld.blink { animation: mapblink .45s ease-out; }
+@keyframes mapblink { from { opacity: .25; } }
+.u-call { position: absolute; left: 68px; top: 40px; width: 330px; height: 150px; border-radius: 22px; background: #17222c; text-align: center; padding-top: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.4); opacity: 0; transform: translateY(-14px); pointer-events: none; transition: opacity .25s, transform .25s; z-index: 2; }
+.u-call.on { opacity: 1; transform: none; pointer-events: auto; }
+.u-call p { font-size: 13.5px; color: #8e98a3; }
+.u-call b { display: block; font-size: 23px; font-weight: 500; margin: 2px 0 10px; }
+.u-call div { display: flex; justify-content: center; gap: 10px; }
+.u-call button { width: 128px; height: 46px; border-radius: 23px; border: 0; font-size: 20px; }
+#uReject { background: #e5484d; }
+#uAnswer { background: #22b866; }
 .u-rider i { width: 17px; height: 17px; border-radius: 50%; background: #22c55e; border: 2.5px solid #fff; }
 .u-rider span { padding: 2px 8px; border-radius: 7px; background: #36424f; font-size: 13.5px; white-space: nowrap; }
 .u-pin { position: absolute; left: 30px; top: 268px; width: 58px; height: 58px; border-radius: 50%; border: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.3); touch-action: none; transition: transform .6s linear, background .2s; }
@@ -316,7 +332,8 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .u-row > i { width: 18px; height: 18px; border-radius: 50%; background: #22c55e; flex: none; }
 .u-row b { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; line-height: 1.2; }
 .u-row em { display: none; color: #fff; }
-.u-row span { font-size: 13.5px; color: #8e98a3; }
+.u-row span { font-size: 13.5px; color: #8e98a3; font-variant-numeric: tabular-nums; }
+.u-row u { text-decoration: none; }
 .u-row.talking { border-color: #f5a524; }
 .u-row.talking em { display: inline-flex; }
 

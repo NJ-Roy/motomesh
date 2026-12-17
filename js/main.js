@@ -598,6 +598,34 @@
     size();
   }
 
+  /* ── Fits your setup: headset picker and role picker ── */
+  const picker = (optsId, chainId, textId, data) => {
+    const opts = $(optsId), chain = $(chainId), text = $(textId);
+    if (!opts || !chain || !text) return;
+    const draw = (k) => {
+      const d = data[k];
+      // '~' before a name means the hop to it goes over the air; '*' marks the highlighted box
+      chain.innerHTML = d.chain.map((n, i) => {
+        const air = n.startsWith('~'), name = n.replace(/^~/, ''), hot = name.startsWith('*');
+        return (i ? `<i${air ? ' class="air"' : ''}></i>` : '') + `<span${hot ? ' class="hot"' : ''}>${name.replace(/^\*/, '')}</span>`;
+      }).join('');
+      text.textContent = d.text;
+      $$('.opt', opts).forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+    };
+    opts.addEventListener('click', (e) => { const b = e.target.closest('.opt'); if (b) draw(b.dataset.k); });
+  };
+  picker('#gearOpts', '#gearChain', '#gearText', {
+    intercom: { chain: ['Helmet intercom', 'Phone', '*Unit', '~Group'], text: 'Leave it paired to your phone the way it is now. The MotoMesh app brings the group’s voice in alongside your music and navigation.' },
+    earbuds: { chain: ['Earbuds', 'Phone', '*Unit', '~Group'], text: 'Any Bluetooth earbuds will do. It is the same pairing you already use for calls and music, so there is nothing new to set up in the helmet.' },
+    wired: { chain: ['Wired earphones', 'Phone', '*Unit', '~Group'], text: 'Plugged straight into your phone? That works too. The app handles the rest.' },
+    none: { chain: ['*Unit mic + speaker', '~Group'], text: 'No headset and no phone required. The unit has its own microphones and speaker, so you can mount it, switch it on and talk.' },
+  });
+  picker('#roleOpts', '#roleChain', '#roleText', {
+    rider: { chain: ['*Rider', '~Other riders', '~Backup car'], text: 'On the handlebar. Talk to the group, follow the route and see every rider on the map, with your own headset or the unit’s speaker.' },
+    car: { chain: ['Riders', '~*Backup car', '~Support crew'], text: 'On the dashboard. The driver hears the whole group, can talk to any rider and sees where everyone is on the map, without touching a phone.' },
+    crew: { chain: ['Riders', '~Backup car', '~*Support crew'], text: 'In a hand or a jacket pocket. Mechanics, marshals and medics carry the same unit and are part of the same conversation as the riders.' },
+  });
+
   /* ── Fig. 04: private / open ── */
   const segP = $('#segPrivate'), segO = $('#segOpen'), pairImg = $('#pairImg');
   if (segP && segO && pairImg) {

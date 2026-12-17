@@ -26,6 +26,7 @@
   <nav class="nav-links" aria-label="Sections">
     <a href="#mesh">The mesh</a>
     <a href="#unit">The unit</a>
+    <a href="#fits">Your gear</a>
     <a href="#voice">Voice</a>
     <a href="#pairing">Pairing</a>
     <a href="#specs">Specs</a>
@@ -52,7 +53,7 @@
     </div>
   </div>
   <ul class="hero-facts wrap" aria-label="Key facts">
-    <li><b>Long-range</b> radio, built in</li>
+    <li><b>Any headset</b> you already own</li>
     <li><b>Self-healing</b> group mesh</li>
     <li><b>5–6 km</b> of road, end to end</li>
     <li><b>0</b> towers, SIMs or subscriptions</li>
@@ -168,6 +169,52 @@
       <div class="reveal"><b>1.75″</b><span>round touch display, bright enough for daylight</span></div>
       <div class="reveal"><b>20 s</b><span>then the screen dims. It wakes when someone talks or a turn is 300 m away</span></div>
       <div class="reveal"><b>microSD</b><span>keeps your map on the unit, so it scrolls with no signal</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── FITS ───────────── -->
+<section class="fit" id="fits">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fits your setup</p>
+      <h2 class="reveal">Keep your headset. Bring your crew.</h2>
+      <p class="sec-sub reveal">MotoMesh doesn't replace what's in your helmet, and it isn't only for the person on the bike.</p>
+    </div>
+
+    <div class="fit-grid">
+      <article class="fit-card reveal">
+        <p class="fig">Your gear</p>
+        <h3>Nothing to upgrade</h3>
+        <p>Whatever brand of helmet intercom or Bluetooth earphones you ride with today will work, exactly as it is. A group with five different headset brands talks as one.</p>
+        <p class="fit-q">What's in your helmet?</p>
+        <div class="opts" role="group" aria-label="What's in your helmet?" id="gearOpts">
+          <button type="button" class="opt" data-k="intercom" aria-pressed="true">Helmet intercom</button>
+          <button type="button" class="opt" data-k="earbuds" aria-pressed="false">Bluetooth earbuds</button>
+          <button type="button" class="opt" data-k="wired" aria-pressed="false">Wired earphones</button>
+          <button type="button" class="opt" data-k="none" aria-pressed="false">Nothing at all</button>
+        </div>
+        <div class="fit-out" aria-live="polite">
+          <div class="chain" id="gearChain" aria-hidden="true"><span>Helmet intercom</span><i></i><span>Phone</span><i></i><span class="hot">Unit</span><i class="air"></i><span>Group</span></div>
+          <p id="gearText">Leave it paired to your phone the way it is now. The MotoMesh app brings the group's voice in alongside your music and navigation.</p>
+        </div>
+      </article>
+
+      <article class="fit-card reveal">
+        <p class="fig">Your people</p>
+        <h3>One unit, every role on the ride</h3>
+        <p>The same unit works on its own, with no phone connected. Hand one to the backup car or the support crew and they are in the conversation with every rider.</p>
+        <p class="fit-q">Who's carrying it?</p>
+        <div class="opts" role="group" aria-label="Who's carrying it?" id="roleOpts">
+          <button type="button" class="opt" data-k="rider" aria-pressed="false">Rider</button>
+          <button type="button" class="opt" data-k="car" aria-pressed="true">Backup car</button>
+          <button type="button" class="opt" data-k="crew" aria-pressed="false">Support crew</button>
+        </div>
+        <div class="fit-out" aria-live="polite">
+          <div class="chain" id="roleChain" aria-hidden="true"><span>Riders</span><i class="air"></i><span class="hot">Backup car</span><i class="air"></i><span>Support crew</span></div>
+          <p id="roleText">On the dashboard. The driver hears the whole group, can talk to any rider and sees where everyone is on the map, without touching a phone.</p>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -311,6 +358,8 @@
         <ul>
           <li>Self-healing mesh voice between units</li>
           <li>Private groups and open channels</li>
+          <li>Works with the headset or earphones you already own</li>
+          <li>Stand-alone use for backup cars and crew, no phone needed</li>
           <li>Push-to-talk and hands-free</li>
           <li>Map, turn-by-turn and riders on the map</li>
           <li>Shared group route and meeting pin</li>

@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131411'/%3E%3Cpath d='M8 22 16 9l8 13' fill='none' stroke='%23ece8df' stroke-width='2'/%3E%3Ccircle cx='8' cy='22' r='3.2' fill='%23ece8df'/%3E%3Ccircle cx='24' cy='22' r='3.2' fill='%23ece8df'/%3E%3Ccircle cx='16' cy='9' r='3.6' fill='%23ff4f12'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -140,7 +140,7 @@
     <div class="sec-head sec-head-dark">
       <p class="fig reveal">Fig. 02 — The unit</p>
       <h2 class="reveal">A round screen you can read at a glance.</h2>
-      <p class="sec-sub reveal">These are the unit's real screens, not mock-ups. Swipe the display or pick a screen.</p>
+      <p class="sec-sub reveal">This is the unit's own interface, running live in your browser. Swipe it, tap the buttons, drag the sliders and scroll the lists, the same way you would on the handlebar.</p>
     </div>
 
     <div class="explorer reveal">
@@ -148,7 +148,7 @@
 
       <div class="ex-device">
         <div class="bar" aria-hidden="true"></div>
-        <div class="unit" id="unitDevice" tabindex="0" role="group" aria-label="Unit display. Swipe or use arrow keys to change screen.">
+        <div class="unit" id="unitDevice" tabindex="0" role="group" aria-label="Live unit display. Swipe or use the arrow keys to change screen.">
           <div class="unit-glass">
             <img id="unitImg" src="assets/screens/talk-ptt.webp" width="466" height="466" alt="Talk screen with a large hold-to-talk button" draggable="false">
           </div>
@@ -422,5 +422,6 @@
 </footer>
 
 <script src="js/main.js" defer></script>
+<script src="js/unit-ui.js" defer></script>
 </body>
 </html>

@@ -636,3 +636,16 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .load-fail { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--signal); color: #160700; font-size: 15px; text-align: center; }
 .load-fail a { color: inherit; font-weight: 700; }
 .ui-sheet .u-scroll { touch-action: none; overscroll-behavior: contain; }
+
+/* ── questions ── */
+.faq { padding: clamp(70px, 10vw, 130px) 0; }
+.faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(24px, 5vw, 70px); align-items: start; }
+.faq .sec-head { margin-bottom: 0; position: sticky; top: 100px; }
+.faq-list { border-top: 1px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font-size: clamp(17px, 1.5vw, 20px); font-weight: 700; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font-family: var(--mono); font-size: 22px; font-weight: 400; color: var(--signal-ink); transition: rotate .2s; }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { padding: 0 40px 22px 0; color: var(--mute); font-size: 16.5px; max-width: 62ch; }
+@media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } .faq .sec-head { position: static; margin-bottom: 26px; } .faq details p { padding-right: 0; } }

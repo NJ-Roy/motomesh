@@ -46,6 +46,7 @@
         <a href="index.html#voice">Voice</a>
         <a href="index.html#pairing">Pairing</a>
         <a href="index.html#specs">Specs</a>
+        <a href="index.html#faq">Questions</a>
       </div>
     </details>
     <a class="btn btn-small" href="index.html#notify">Get updates</a>
@@ -128,6 +129,7 @@
               <label class="ph-sw"><span>Dark map</span><button type="button" role="switch" aria-checked="true" data-set="dark"></button></label>
               <label class="ph-sw"><span>Miles</span><button type="button" role="switch" aria-checked="false" data-set="miles"></button></label>
               <label class="ph-sw"><span>Relay for the group</span><button type="button" role="switch" aria-checked="true" data-set="relay"></button></label>
+              <div class="ph-pw"><span>Radio power</span><div class="ph-seg" id="phPower" role="group" aria-label="Radio power"><button type="button" data-p="Auto" aria-pressed="true">Auto</button><button type="button" data-p="Low" aria-pressed="false">Low</button><button type="button" data-p="Mid" aria-pressed="false">Mid</button><button type="button" data-p="High" aria-pressed="false">High</button></div></div>
             </div>
             <button type="button" class="ph-btn wide" id="phTestCall">Test call</button>
           </div>
@@ -151,7 +153,7 @@
               <div class="mu-map" id="muMap" aria-hidden="true">
                 <svg viewBox="0 0 260 260"><path class="mu-road" d="M130 270V150l90-70"/><path class="mu-route" d="M130 270V150l90-70"/><circle cx="130" cy="196" r="9" class="mu-me"/></svg>
               </div>
-              <div class="mu-top"><span>82%</span><span id="muPhone">phone linked</span></div>
+              <div class="mu-top"><span>82%</span><span id="muPhone">phone linked</span><span id="muPower">power auto</span></div>
               <div class="mu-banner" id="muBanner" hidden><b>↱</b><span id="muTurn">300 m · Turn right</span></div>
               <p class="mu-group" id="muGroup">Sunday Riders</p>
               <button type="button" class="mu-ptt" id="muPtt">HOLD<br>TO TALK</button>

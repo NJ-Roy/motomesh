@@ -9,7 +9,7 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const S = { tab: 'ride', dest: null, nav: false, shared: false, handsfree: false, talking: false,
-              music: true, calls: true, dark: true, miles: false, relay: true };
+              music: true, calls: true, dark: true, miles: false, relay: true, power: 'Auto' };
   const RIDERS = [['Priya', 0.3, 'Strong'], ['Amit', 0.8, 'Good'], ['Kiran', 1.4, 'Weak']];
   const dist = (km) => S.miles ? (km * 0.621).toFixed(1) + ' mi' : km.toFixed(1) + ' km';
   const short = (m) => S.miles ? Math.round(m * 1.094 / 10) * 10 + ' yd' : m + ' m';
@@ -60,6 +60,8 @@
     $('#muHf').setAttribute('aria-pressed', S.handsfree);
     $('#muRelay').setAttribute('aria-pressed', S.relay);
     $('#muMusic').classList.toggle('off', !S.music);
+    $$('#phPower button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === S.power));
+    $('#muPower').textContent = 'power ' + S.power.toLowerCase();
   }
 
   /* phone → unit */
@@ -86,6 +88,11 @@
     render();
     sync('phone', `${LABEL[k]} ${S[k] ? 'on' : 'off'}`, $(TARGET[k]));
   }));
+  $('#phPower').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.power = b.dataset.p; render();
+    sync('phone', S.power === 'Auto' ? 'radio power back on automatic' : `radio power fixed at ${S.power.toLowerCase()}`, $('#muPower'));
+  });
   $('#phCompose').addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = $('#phText'), m = inp.value.trim(); if (!m) return;

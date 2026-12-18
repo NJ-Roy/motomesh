@@ -175,3 +175,10 @@
 }
 @media (max-width: 360px) { .phone { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .m-dot, .wire i, .flash { animation: none !important; } .m-route { transition: none; } }
+
+.ph-pw { padding: 9px 4px 4px; border-top: 1px solid #1a222c; font-size: 13.5px; }
+.ph-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+.ph-seg button { padding: 7px 0; border-radius: 999px; border: 0; background: #1a2430; color: #c2ccd8; font: inherit; font-size: 12px; cursor: pointer; }
+.ph-seg button[aria-pressed=true] { background: #1d4ed8; color: #fff; }
+.ph-btn.wide { margin: 10px 0; }
+.mu-top span { border-radius: 6px; }

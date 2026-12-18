@@ -376,8 +376,8 @@
     }
 
     /* interaction */
-    hit(x, y) {
-      let best = -1, bd = 30 * 30;
+    hit(x, y, reach = 30) {
+      let best = -1, bd = reach * reach;
       for (const p of this.nodes) {
         const d = (p.x - x) ** 2 + (p.y - y) ** 2;
         if (d < bd) { bd = d; best = p.i; }
@@ -389,7 +389,7 @@
     bind() {
       const c = this.c;
       c.addEventListener('pointerdown', (e) => {
-        const m = this.pos(e), i = this.hit(m.x, m.y);
+        const m = this.pos(e), i = this.hit(m.x, m.y, e.pointerType === 'touch' ? 42 : 30);
         if (i < 0) return;
         this.endDemo(i);
         this.drag = { i, x: m.x, y: m.y, moved: false, id: e.pointerId };
@@ -424,6 +424,11 @@
         this.frame(performance.now(), true);
         this.kick();
       };
+      // touch: claim the gesture only when it starts on a rider, so the page still scrolls from anywhere else
+      c.addEventListener('touchstart', (e) => {
+        const t = e.touches[0], r = c.getBoundingClientRect();
+        if (e.touches.length === 1 && this.hit(t.clientX - r.left, t.clientY - r.top, 42) >= 0) e.preventDefault();
+      }, { passive: false });
       c.addEventListener('pointerup', end);
       c.addEventListener('pointercancel', end);
       c.addEventListener('pointerleave', () => { if (!this.drag) { this.hover = -1; } });

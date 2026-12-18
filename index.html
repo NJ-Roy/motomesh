@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css" onerror="this.onerror=null;this.href+='?retry=1'">
 </head>
 <body>
 <a class="skip" href="#mesh">Skip to content</a>
@@ -34,6 +34,18 @@
   </nav>
   <div class="nav-right">
     <span class="odo" title="How far down the road you've scrolled. The mesh reaches about 5.6 km."><span id="odo">0.0</span> km</span>
+    <details class="nav-menu">
+      <summary>Menu</summary>
+      <div class="nav-drop" onclick="this.parentNode.open=false">
+        <a href="#mesh">The mesh</a>
+        <a href="#unit">The unit</a>
+        <a href="app.html">The app</a>
+        <a href="#fits">Your gear</a>
+        <a href="#voice">Voice</a>
+        <a href="#pairing">Pairing</a>
+        <a href="#specs">Specs</a>
+      </div>
+    </details>
     <a class="btn btn-small" href="#notify">Get updates</a>
   </div>
 </header>
@@ -169,7 +181,7 @@
     </div>
 
     <div class="unit-facts">
-      <div class="reveal"><b>1.75″</b><span>round touch display, bright enough for daylight</span></div>
+      <div class="reveal"><b>Circular</b><span>touch display, bright enough for daylight</span></div>
       <div class="reveal"><b>20 s</b><span>then the screen dims. It wakes when someone talks or a turn is 300 m away</span></div>
       <div class="reveal"><b>microSD</b><span>keeps your map on the unit, so it scrolls with no signal</span></div>
     </div>
@@ -362,7 +374,7 @@
         <tr><th scope="row">Voice</th><td>Natural wideband speech in three quality levels, chosen automatically. One talker at a time. Push-to-talk or hands-free.</td></tr>
         <tr><th scope="row">Microphones</th><td>Two, with wind-noise suppression, automatic gain and voice detection.</td></tr>
         <tr><th scope="row">Privacy</th><td>Encrypted voice in private groups. QR or button pairing. 8 open channels for public rides.</td></tr>
-        <tr><th scope="row">Display</th><td>1.75″ round touchscreen.</td></tr>
+        <tr><th scope="row">Display</th><td>Circular touchscreen.</td></tr>
         <tr><th scope="row">Navigation</th><td>Heading-up map, turn banner, riders on the map, shared group route and meeting pin. Map tiles cached on microSD.</td></tr>
         <tr><th scope="row">Phone link</th><td>Wireless link to your phone for music, calls and navigation. Android app today. <a href="app.html">See the app</a>.</td></tr>
         <tr><th scope="row">Battery</th><td>2500 mAh rechargeable lithium-ion.</td></tr>
@@ -436,7 +448,24 @@
   </div>
 </footer>
 
-<script src="js/main.js" defer></script>
-<script src="js/unit-ui.js" defer></script>
+<p class="load-fail" id="loadFail" hidden>Part of this page did not load. <a href="">Tap to reload</a></p>
+<script>
+/* Loads the page scripts in order, and tries again if the connection drops one. */
+(function (list) {
+  function load(i, n) {
+    if (i >= list.length) return;
+    var s = document.createElement('script');
+    s.src = list[i] + (n ? '?retry=' + n : '');
+    s.onload = function () { load(i + 1, 0); };
+    s.onerror = function () {
+      s.remove();
+      if (n < 4) setTimeout(function () { load(i, n + 1); }, 700 * (n + 1));
+      else { document.getElementById('loadFail').hidden = false; load(i + 1, 0); }
+    };
+    document.body.appendChild(s);
+  }
+  load(0, 0);
+})(['js/main.js', 'js/unit-ui.js']);
+</script>
 </body>
 </html>

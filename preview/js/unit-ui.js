@@ -254,12 +254,19 @@
   }
   ui.addEventListener('pointerdown', (e) => {
     if (e.target.closest('input')) return;
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, list: e.target.closest('.u-scroll') };
+    const list = e.target.closest('.u-scroll');
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, list, top: list ? list.scrollTop : 0,
+             atTop: atEnd(list, -1), atBottom: atEnd(list, 1), mouse: e.pointerType === 'mouse' };
   });
   ui.addEventListener('pointermove', (e) => {
     if (!drag) return;
     const dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale;
     const ax = Math.abs(dx), ay = Math.abs(dy);
+    // a finger inside a list scrolls it; only a pull past the end of the list goes on to close the panel
+    if (drag.list && !drag.mouse && ay > 6 && ay >= ax) {
+      const closing = (S.sheet === 'riders' && dy > 0 && drag.atTop) || (S.sheet === 'settings' && dy < 0 && drag.atBottom);
+      if (!closing) { drag.list.scrollTop = drag.top - dy; if (ay > 10) { swiped = true; setTimeout(() => { swiped = false; }, 350); } return; }
+    }
     if (Math.max(ax, ay) < 34) return;
     const dir = ax > ay * 1.2 ? (dx < 0 ? 'l' : 'r') : ay > ax * 1.2 ? (dy < 0 ? 'u' : 'd') : null;
     const list = drag.list; drag = null;

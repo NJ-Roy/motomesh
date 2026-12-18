@@ -12,7 +12,7 @@
   ];
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
-  const btn = el('button', 'fb-btn', '<small>Preview</small>Give feedback'); btn.type = 'button';
+  const btn = el('button', 'fb-btn', '<small>Preview</small>Feedback'); btn.type = 'button';
   const note = el('div', 'fb-note', 'You are looking at a preview that is not public yet. Have a look around, then tell us what you think.');
   const back = el('div', 'fb-back');
   const panel = el('aside', 'fb'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Feedback');

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoMesh — mesh intercom for riding groups</title>
+<meta name="description" content="MotoMesh is a handlebar intercom that builds its own long-range radio mesh between riders. Every unit talks, listens and relays, so the group stays in touch with no phone signal.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#131411">
+<meta property="og:title" content="MotoMesh — every rider is the network">
+<meta property="og:description" content="A handlebar intercom that builds its own radio mesh between riders. No phone signal, no fixed relay bike.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131411'/%3E%3Cpath d='M8 22 16 9l8 13' fill='none' stroke='%23ece8df' stroke-width='2'/%3E%3Ccircle cx='8' cy='22' r='3.2' fill='%23ece8df'/%3E%3Ccircle cx='24' cy='22' r='3.2' fill='%23ece8df'/%3E%3Ccircle cx='16' cy='9' r='3.6' fill='%23ff4f12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/feedback.css">
+</head>
+<body>
+<a class="skip" href="#mesh">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="MotoMesh, back to top">
+    <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 19 16 5l12 14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="19" r="3"/><circle cx="28" cy="19" r="3"/><circle class="brand-dot" cx="16" cy="5" r="3.6"/></svg>
+    <span>MotoMesh</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#mesh">The mesh</a>
+    <a href="#unit">The unit</a>
+    <a href="app.html">The app</a>
+    <a href="#fits">Your gear</a>
+    <a href="#voice">Voice</a>
+    <a href="#pairing">Pairing</a>
+    <a href="#specs">Specs</a>
+  </nav>
+  <div class="nav-right">
+    <span class="odo" title="How far down the road you've scrolled. The mesh reaches about 5.6 km."><span id="odo">0.0</span> km</span>
+    <a class="btn btn-small" href="#notify">Get updates</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ───────────── HERO ───────────── -->
+<section class="hero" id="top">
+  <canvas class="hero-canvas" id="heroMesh" aria-hidden="true"></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <p class="kicker">Mesh intercom for riding groups</p>
+    <h1>Every rider<br>is the network.</h1>
+    <p class="hero-sub">MotoMesh sits on your handlebar and builds its own radio mesh with the bikes around you. Each unit talks, listens and relays for the others, so the group stays in touch with no phone signal and no fixed relay bike.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#mesh">Try the mesh</a>
+      <a class="btn btn-ghost" href="#unit">See the unit</a>
+    </div>
+    <p class="hero-try"><span class="hand-ico" aria-hidden="true"><i></i><svg viewBox="0 0 28 34"><path d="M10 15V5.5a2.5 2.5 0 0 1 5 0V14l6.6 1.3a3 3 0 0 1 2.4 3.3l-.9 7.4A6 6 0 0 1 17.2 31h-3.4a6 6 0 0 1-4.7-2.3L3.6 21.6a2.2 2.2 0 0 1 3.3-2.9L10 21.5z"/></svg></span> This page is hands-on. Wherever the hand moves, you can do the same: drag, swipe or tap.</p>
+  </div>
+  <ul class="hero-facts wrap" aria-label="Key facts">
+    <li><b>Any headset</b> you already own</li>
+    <li><b>Self-healing</b> group mesh</li>
+    <li><b>5–6 km</b> of road, end to end</li>
+    <li><b>0</b> towers, SIMs or subscriptions</li>
+  </ul>
+</section>
+
+<!-- ───────────── WHY ───────────── -->
+<section class="why">
+  <div class="wrap why-grid">
+    <p class="fig reveal">The problem</p>
+    <div>
+      <p class="lede reveal">Most Bluetooth intercoms link riders in a chain. When one bike in the middle drops back for fuel, everyone behind it goes quiet.</p>
+      <p class="lede lede-2 reveal">MotoMesh has no chain to break. Any unit can carry the voice forward, and the group picks new relays by itself as riders spread out, fall behind and catch up.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── MESH PLAYGROUND ───────────── -->
+<section class="mesh" id="mesh">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fig. 01 — The mesh</p>
+      <h2 class="reveal">Go on, try to break it.</h2>
+      <p class="sec-sub reveal">A group on a winding road. You're at the front, talking. Drag a rider off the route, tap one to switch its unit off, or stretch the whole group and watch the voice find another way through.</p>
+    </div>
+
+    <div class="plate reveal">
+      <div class="plate-stage">
+        <canvas id="playMesh" role="img" aria-label="Interactive diagram of a group of riders on a road connected by radio links. Use the buttons below to change the group."></canvas>
+        <p class="plate-hint" id="playHint">Drag a rider, or tap one to switch it off</p>
+      </div>
+      <div class="plate-side">
+        <dl class="readout" aria-live="polite">
+          <div><dt>Hearing you</dt><dd id="roReached">7 of 7</dd></div>
+          <div><dt>Relays</dt><dd id="roRelays">2</dd></div>
+          <div><dt>Voice</dt><dd id="roVoice">Balanced</dd></div>
+        </dl>
+        <p class="readout-msg" id="roMsg">Voice is hopping through two riders to reach the tail.</p>
+
+        <label class="slider">
+          
+          <span>Group spread <output id="spreadOut">1.6 km</output></span>
+          <input type="range" id="spread" min="20" max="100" value="46" aria-label="How far the group is spread out">
+          <span class="slider-ends"><i>Tight</i><i>Strung out</i></span>
+        </label>
+
+        <div class="plate-actions">
+          <button type="button" class="chip" id="actDrop">Switch off a middle rider</button>
+          <button type="button" class="chip" id="actDetour">Send the tail on a detour</button>
+          <button type="button" class="chip chip-plain" id="actReset">Reset</button>
+        </div>
+
+        <ul class="legend" aria-label="Legend">
+          <li><i class="lg lg-you"></i>You, talking</li>
+          <li><i class="lg lg-relay"></i>Relaying</li>
+          <li><i class="lg lg-ok"></i>Hearing you</li>
+          <li><i class="lg lg-lost"></i>Out of reach</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="trio">
+      <article class="reveal">
+        <span class="num">01</span>
+        <h3>Every unit relays</h3>
+        <p>There is no base station and no lead bike with special kit. Any unit in the group can pass the voice along for the others.</p>
+      </article>
+      <article class="reveal">
+        <span class="num">02</span>
+        <h3>It heals itself</h3>
+        <p>If the rider passing your voice along drops out, another one takes over. The group keeps talking while the mesh sorts itself out.</p>
+      </article>
+      <article class="reveal">
+        <span class="num">03</span>
+        <h3>Nobody re-pairs</h3>
+        <p>A rider who took a detour is back in the group as soon as one unit hears them. No buttons, no menus, no stopping.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── UNIT ───────────── -->
+<section class="unit-sec" id="unit">
+  <div class="wrap">
+    <div class="sec-head sec-head-dark">
+      <p class="fig reveal">Fig. 02 — The unit</p>
+      <h2 class="reveal">A round screen you can read at a glance.</h2>
+      <p class="sec-sub reveal">This is the unit's own interface, running live in your browser. Swipe sideways between Talk, Map and Group, swipe up for the riders, pull down for settings. It works the same way on the handlebar.</p>
+    </div>
+
+    <div class="explorer reveal">
+      <div class="ex-tabs" role="tablist" aria-label="Unit screens" id="exTabs"></div>
+
+      <div class="ex-device">
+        <div class="bar" aria-hidden="true"></div>
+        <div class="unit" id="unitDevice" tabindex="0" role="group" aria-label="Live unit display. Swipe or use the arrow keys to change screen.">
+          <div class="unit-glass">
+            <img id="unitImg" src="assets/screens/talk-ptt.webp" width="466" height="466" alt="Talk screen with a large hold-to-talk button" draggable="false">
+          </div>
+          <span class="unit-ring" aria-hidden="true"></span>
+        </div>
+        <p class="ex-hint" id="exHint">Press and hold the screen to talk</p>
+      </div>
+
+      <div class="ex-copy">
+        <div class="ex-states" id="exStates" role="group" aria-label="Screen states"></div>
+        <h3 id="exTitle">Talk</h3>
+        <p id="exText"></p>
+        <ul class="ex-notes" id="exNotes"></ul>
+      </div>
+    </div>
+
+    <div class="unit-facts">
+      <div class="reveal"><b>1.75″</b><span>round touch display, bright enough for daylight</span></div>
+      <div class="reveal"><b>20 s</b><span>then the screen dims. It wakes when someone talks or a turn is 300 m away</span></div>
+      <div class="reveal"><b>microSD</b><span>keeps your map on the unit, so it scrolls with no signal</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── FITS ───────────── -->
+<section class="fit" id="fits">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fits your setup</p>
+      <h2 class="reveal">Keep your headset. Bring your crew.</h2>
+      <p class="sec-sub reveal">MotoMesh doesn't replace what's in your helmet, and it isn't only for the person on the bike.</p>
+    </div>
+
+    <div class="fit-grid">
+      <article class="fit-card reveal">
+        <p class="fig">Your gear</p>
+        <h3>Nothing to upgrade</h3>
+        <p>Whatever brand of helmet intercom or Bluetooth earphones you ride with today will work, exactly as it is. A group with five different headset brands talks as one.</p>
+        <p class="fit-q">What's in your helmet?</p>
+        <div class="opts" role="group" aria-label="What's in your helmet?" id="gearOpts">
+          <button type="button" class="opt" data-k="intercom" aria-pressed="true">Helmet intercom</button>
+          <button type="button" class="opt" data-k="earbuds" aria-pressed="false">Bluetooth earbuds</button>
+          <button type="button" class="opt" data-k="wired" aria-pressed="false">Wired earphones</button>
+          <button type="button" class="opt" data-k="none" aria-pressed="false">Nothing at all</button>
+        </div>
+        <div class="fit-out" aria-live="polite">
+          <div class="chain" id="gearChain" aria-hidden="true"><span>Helmet intercom</span><i></i><span>Phone</span><i></i><span class="hot">Unit</span><i class="air"></i><span>Group</span></div>
+          <p id="gearText">Leave it paired to your phone the way it is now. The MotoMesh app brings the group's voice in alongside your music and navigation.</p>
+        </div>
+      </article>
+
+      <article class="fit-card reveal">
+        <p class="fig">Your people</p>
+        <h3>One unit, every role on the ride</h3>
+        <p>The same unit works on its own, with no phone connected. Hand one to the backup car or the support crew and they are in the conversation with every rider.</p>
+        <p class="fit-q">Who's carrying it?</p>
+        <div class="opts" role="group" aria-label="Who's carrying it?" id="roleOpts">
+          <button type="button" class="opt" data-k="rider" aria-pressed="false">Rider</button>
+          <button type="button" class="opt" data-k="car" aria-pressed="true">Backup car</button>
+          <button type="button" class="opt" data-k="crew" aria-pressed="false">Support crew</button>
+        </div>
+        <div class="fit-out" aria-live="polite">
+          <div class="chain" id="roleChain" aria-hidden="true"><span>Riders</span><i class="air"></i><span class="hot">Backup car</span><i class="air"></i><span>Support crew</span></div>
+          <p id="roleText">On the dashboard. The driver hears the whole group, can talk to any rider and sees where everyone is on the map, without touching a phone.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="track reveal">
+      <div class="unit unit-xs">
+        <div class="unit-glass">
+          <img src="assets/screens/map-riders.webp" width="466" height="466" alt="Map screen showing four riders by name with their distances" loading="lazy" draggable="false">
+        </div>
+      </div>
+      <div>
+        <p class="fig">Live tracking</p>
+        <h3>The crew always knows who is where</h3>
+        <p>Every unit doubles as a tracker. The backup car and support crew see each rider on the map by name, with the distance to them, so it is obvious who stopped, who fell behind and where to send help. Talk to that rider straight from the same screen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── VOICE ───────────── -->
+<section class="voice" id="voice">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fig. 03 — Voice</p>
+      <h2 class="reveal">Tuned for a clear voice, not a brochure number.</h2>
+      <p class="sec-sub reveal">Natural-sounding speech, cleaned up before it leaves your unit, at a quality level that follows the shape of the group.</p>
+    </div>
+
+    <div class="voice-grid">
+      <div class="wind reveal">
+        <div class="wind-top">
+          <h3>Wind noise, handled in the unit</h3>
+          <button type="button" class="switch" id="nsSwitch" role="switch" aria-checked="true">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span class="switch-label">Noise suppression <b id="nsState">on</b></span>
+          </button>
+        </div>
+        <canvas id="windCanvas" role="img" aria-label="Illustration of a voice waveform with wind noise that fades when noise suppression is on"></canvas>
+        <p class="small">A noise filter, automatic gain and voice detection run on the unit's two microphones. <span class="mute">Illustration, not a recording.</span></p>
+      </div>
+
+      <div class="ladder reveal">
+        <h3>Quality follows the group</h3>
+        <ol>
+          <li><b>Full</b><span>Riding close together. The richest voice.</span></li>
+          <li><b>Balanced</b><span>The group is spreading out. Still natural, a little leaner.</span></li>
+          <li><b>Reach</b><span>Strung out along the road. Leaner again, so speech stays in real time.</span></li>
+        </ol>
+        <p class="small">It switches by itself. One rider talks at a time, so nobody talks over the leader.</p>
+      </div>
+    </div>
+
+    <div class="routes">
+      <article class="route reveal">
+        <p class="fig">Route A</p>
+        <h3>Just the unit</h3>
+        <div class="chain" aria-hidden="true"><span>Mics + speaker</span><i></i><span class="hot">Unit</span><i class="air"></i><span>Group</span></div>
+        <p>Two microphones and a speaker are built in. Mount it, switch it on, talk. Push-to-talk with one gloved thumb, or hands-free.</p>
+      </article>
+      <article class="route reveal">
+        <p class="fig">Route B</p>
+        <h3>Through your phone and earbuds</h3>
+        <div class="chain" aria-hidden="true"><span>Earbuds</span><i></i><span>Phone</span><i></i><span class="hot">Unit</span><i class="air"></i><span>Group</span></div>
+        <p>Keep the earbuds or helmet headset you already own. The app mixes the intercom with your music and navigation prompts, and the unit shows the track and incoming calls.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── PAIRING ───────────── -->
+<section class="pair" id="pairing">
+  <div class="wrap pair-grid">
+    <div class="pair-copy">
+      <p class="fig reveal">Fig. 04 — Groups</p>
+      <h2 class="reveal">Ten riders paired before the engines warm up.</h2>
+
+      <div class="seg reveal" role="tablist" aria-label="Group type">
+        <button type="button" role="tab" aria-selected="true" id="segPrivate" aria-controls="panePrivate">Private group</button>
+        <button type="button" role="tab" aria-selected="false" id="segOpen" aria-controls="paneOpen">Open mesh</button>
+      </div>
+
+      <div id="panePrivate" role="tabpanel" aria-labelledby="segPrivate" class="pane reveal">
+        <ol class="steps">
+          <li><b>The leader taps Host.</b> A QR code appears on the unit.</li>
+          <li><b>Everyone scans it</b> with the app. No phone handy? Click the unit's button three times instead.</li>
+          <li><b>That's the group.</b> One host session takes as many riders as turn up.</li>
+        </ol>
+        <p class="small">Voice is encrypted with a key that belongs to your group alone, and the key itself is never sent over the air. Units outside the group simply ignore you.</p>
+      </div>
+
+      <div id="paneOpen" role="tabpanel" aria-labelledby="segOpen" class="pane" hidden>
+        <ol class="steps">
+          <li><b>Pick one of 8 open channels</b> on the Group screen.</li>
+          <li><b>Tap Use.</b> There is no step three.</li>
+        </ol>
+        <p class="small">Anyone on the same channel can hear and talk. Handy for rallies, breakfast runs and riders you only met at the fuel stop.</p>
+      </div>
+    </div>
+
+    <div class="pair-device reveal">
+      <div class="unit unit-sm">
+        <div class="unit-glass">
+          <img id="pairImg" src="assets/screens/group-private.webp" width="466" height="466" alt="Group screen showing a private group QR code with Host and Join buttons" loading="lazy" draggable="false">
+        </div>
+      </div>
+      <p class="ex-hint" id="pairCap">Group screen, private group</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── APP TEASER ───────────── -->
+<section class="app-teaser">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="fig">The app</p>
+      <h2>Plan it on the phone. See it on the bar.</h2>
+      <p>Search, routes, the whole group on a big map, messages and settings. Change something on the phone and the unit follows, and the other way round.</p>
+    </div>
+    <a class="btn reveal" href="app.html">See the app and unit working together</a>
+  </div>
+</section>
+
+<!-- ───────────── SPECS ───────────── -->
+<section class="specs" id="specs">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fig. 05 — Numbers</p>
+      <h2 class="reveal">The short version.</h2>
+      <p class="sec-sub reveal">What you get on the handlebar.</p>
+    </div>
+
+    <div class="stats">
+      <div class="reveal"><b>5–6 km</b><span>of road from the first rider to the last</span></div>
+      <div class="reveal"><b><span data-count="64">0</span></b><span>riders in one group, any number listening</span></div>
+      <div class="reveal"><b><span data-count="8">0</span></b><span>open channels for public rides</span></div>
+      <div class="reveal"><b><span data-count="2500">0</span> mAh</b><span>rechargeable battery in every unit</span></div>
+    </div>
+
+    <table class="spec-table reveal">
+      <caption class="sr">Technical specifications</caption>
+      <tbody>
+        <tr><th scope="row">Radio</th><td>Long-range radio built into every unit. No phone network needed.</td></tr>
+        <tr><th scope="row">Mesh</th><td>Every unit relays for the others. About 5–6 km of road, end to end. Rejoins by itself after a detour.</td></tr>
+        <tr><th scope="row">Radio power</th><td>Sets itself. Each unit turns its power up as the group spreads out and down when riders are close, which saves battery. You can also fix it at Low, Mid or High.</td></tr>
+        <tr><th scope="row">Voice</th><td>Natural wideband speech in three quality levels, chosen automatically. One talker at a time. Push-to-talk or hands-free.</td></tr>
+        <tr><th scope="row">Microphones</th><td>Two, with wind-noise suppression, automatic gain and voice detection.</td></tr>
+        <tr><th scope="row">Privacy</th><td>Encrypted voice in private groups. QR or button pairing. 8 open channels for public rides.</td></tr>
+        <tr><th scope="row">Display</th><td>1.75″ round touchscreen. Riders one swipe up, settings one pull down, from any screen.</td></tr>
+        <tr><th scope="row">Navigation</th><td>Heading-up map, turn banner, riders on the map, shared group route and meeting pin. Map tiles cached on microSD.</td></tr>
+        <tr><th scope="row">Phone link</th><td>Wireless link to your phone for music, calls and navigation. Android app today. <a href="app.html">See the app</a>.</td></tr>
+        <tr><th scope="row">Battery</th><td>2500 mAh rechargeable lithium-ion.</td></tr>
+        <tr><th scope="row">Audio</th><td>Built-in speaker and two microphones, or your own earbuds through the phone.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ───────────── STATUS ───────────── -->
+<section class="status" id="status">
+  <div class="wrap status-grid">
+    <div>
+      <p class="fig reveal">Where it stands</p>
+      <h2 class="reveal">Built by a rider, tested on real radios.</h2>
+      <p class="sec-sub reveal">MotoMesh is a working prototype heading towards a first production run. Here is exactly what works and what doesn't yet.</p>
+    </div>
+    <div class="cols">
+      <div class="reveal">
+        <h3><i class="dot dot-go"></i>Working today</h3>
+        <ul>
+          <li>Self-healing mesh voice between units</li>
+          <li>Private groups and open channels</li>
+          <li>Works with the headset or earphones you already own</li>
+          <li>Stand-alone use for backup cars and crew, no phone needed</li>
+          <li>Live tracking of every rider on the map</li>
+          <li>Push-to-talk and hands-free</li>
+          <li>Radio power that adjusts itself to the group</li>
+          <li>Map, turn-by-turn and riders on the map</li>
+          <li>Shared group route and meeting pin</li>
+          <li>Music and call display from the phone</li>
+          <li>Android app</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3><i class="dot dot-next"></i>Next up</h3>
+        <ul>
+          <li>iPhone app</li>
+          <li>Firmware updates through the app</li>
+          <li>Bluetooth headsets paired straight to the unit</li>
+          <li>Cleaner voice through long relay chains</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── NOTIFY ───────────── -->
+<section class="notify" id="notify">
+  <div class="wrap notify-inner">
+    <h2 class="reveal">Want one on your handlebar?</h2>
+    <p class="reveal">Leave your email and we'll write when the first batch is ready. One message, no newsletter.</p>
+    <form class="notify-form reveal" id="notifyForm" data-contact="hello@motomesh.example" novalidate>
+      <label class="sr" for="email">Email address</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+      <button class="btn" type="submit">Tell me when</button>
+      <p class="form-msg" id="formMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <a class="brand" href="#top" aria-label="MotoMesh, back to top">
+      <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 19 16 5l12 14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="19" r="3"/><circle cx="28" cy="19" r="3"/><circle class="brand-dot" cx="16" cy="5" r="3.6"/></svg>
+      <span>MotoMesh</span>
+    </a>
+    <p>Radio rules differ by country. Check your local rules before you ride.</p>
+    <p class="mute">© <span id="year">2026</span> MotoMesh</p>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/unit-ui.js" defer></script>
+<script src="js/feedback.js" defer></script>
+</body>
+</html>

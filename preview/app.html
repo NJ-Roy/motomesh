@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The MotoMesh app — your phone and the unit, in step</title>
+<meta name="description" content="The MotoMesh app plans the ride, shows every rider on the map and keeps your phone and the handlebar unit in step. Change something on one and the other follows.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#131411">
+<meta property="og:title" content="The MotoMesh app">
+<meta property="og:description" content="Plan the route on your phone, see it on the handlebar. The app and the unit stay in step.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131411'/%3E%3Cpath d='M8 22 16 9l8 13' fill='none' stroke='%23ece8df' stroke-width='2'/%3E%3Ccircle cx='8' cy='22' r='3.2' fill='%23ece8df'/%3E%3Ccircle cx='24' cy='22' r='3.2' fill='%23ece8df'/%3E%3Ccircle cx='16' cy='9' r='3.6' fill='%23ff4f12'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/feedback.css">
+</head>
+<body class="app-page">
+<a class="skip" href="#sync">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="MotoMesh, home">
+    <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 19 16 5l12 14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="19" r="3"/><circle cx="28" cy="19" r="3"/><circle class="brand-dot" cx="16" cy="5" r="3.6"/></svg>
+    <span>MotoMesh</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="index.html#mesh">The mesh</a>
+    <a href="index.html#unit">The unit</a>
+    <a href="app.html" aria-current="page">The app</a>
+    <a href="index.html#fits">Your gear</a>
+    <a href="index.html#voice">Voice</a>
+    <a href="index.html#pairing">Pairing</a>
+    <a href="index.html#specs">Specs</a>
+  </nav>
+  <div class="nav-right">
+    <a class="btn btn-small" href="index.html#notify">Get updates</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ───────────── HERO + SYNC DEMO ───────────── -->
+<section class="app-hero" id="top">
+  <div class="wrap">
+    <p class="kicker">The MotoMesh app</p>
+    <h1>Set it up on your phone. Ride with it on the bar.</h1>
+    <p class="hero-sub">The unit works on its own. The app adds the comfortable parts: search for a place, plan the route, see the whole group on a big map, write a message. Whatever you change on the phone shows up on the unit, and the other way round.</p>
+  </div>
+
+  <div class="wrap" id="sync">
+    <p class="fig sync-fig">Fig. A — Phone and unit, live. Use either one.</p>
+    <div class="sync">
+      <!-- phone -->
+      <div class="phone" id="phone" aria-label="Demo of the phone app">
+        <div class="ph-screen">
+          <div class="ph-status"><span id="phClock">9:41</span><span class="ph-link" id="phLink"><i></i>Unit on · 82%</span></div>
+
+          <!-- RIDE -->
+          <div class="ph-tab" data-tab="ride">
+            <div class="ph-map" id="phMap">
+              <svg viewBox="0 0 280 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="280" height="360" class="m-land"/>
+                <path class="m-park" d="M-10 250 60 230 90 300 30 370-10 370z"/>
+                <path class="m-water" d="M210-10 290-10 290 90 240 70z"/>
+                <path class="m-road" d="M-10 120 90 140 150 90 290 70"/>
+                <path class="m-road" d="M60-10 90 140 70 250 120 370"/>
+                <path class="m-road" d="M150 90 200 200 290 230"/>
+                <path class="m-road m-thin" d="M70 250 200 200"/>
+                <path class="m-route" id="phRoute" d="M70 300 70 250 90 140 150 90 290 70"/>
+              </svg>
+              <span class="m-dot you" style="left:25%;top:83%"><b>You</b></span>
+              <span class="m-dot" style="left:27%;top:60%"><b>Priya</b></span>
+              <span class="m-dot" style="left:19%;top:95%"><b>Amit</b></span>
+              <span class="m-dot" style="left:44%;top:30%"><b>Meera</b></span>
+              <span class="m-pin" id="phPin" style="left:88%;top:21%"></span>
+            </div>
+            <div class="ph-search">Where to?</div>
+            <div class="ph-chips" id="phPlaces">
+              <button type="button" data-place="Home" data-min="24" data-km="18">Home</button>
+              <button type="button" data-place="Fuel stop" data-min="9" data-km="6">Fuel stop</button>
+              <button type="button" data-place="Hilltop café" data-min="41" data-km="33">Hilltop café</button>
+            </div>
+            <div class="ph-card" id="phRouteCard" hidden>
+              <p><b id="phDest">Home</b><span id="phEta">24 min · 18 km</span></p>
+              <div class="ph-row">
+                <button type="button" class="ph-btn go" id="phStart">Start</button>
+                <button type="button" class="ph-btn" id="phShare">Share with group</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TALK -->
+          <div class="ph-tab" data-tab="talk" hidden>
+            <p class="ph-h">Sunday Riders <span>6 riders</span></p>
+            <ul class="ph-riders" id="phRiders"></ul>
+            <ul class="ph-msgs" id="phMsgs" aria-live="polite"></ul>
+            <form class="ph-compose" id="phCompose">
+              <input type="text" id="phText" value="Fuel stop in 5 km" maxlength="40" aria-label="Message the group">
+              <button type="submit" class="ph-btn go">Send</button>
+            </form>
+            <div class="ph-talkrow">
+              <button type="button" class="ph-ptt" id="phPtt">Hold to talk</button>
+              <label class="ph-sw"><span>Hands-free</span><button type="button" role="switch" aria-checked="false" data-set="handsfree"></button></label>
+            </div>
+          </div>
+
+          <!-- SETTINGS -->
+          <div class="ph-tab" data-tab="settings" hidden>
+            <p class="ph-h">Unit <span>Connected</span></p>
+            <div class="ph-list">
+              <label class="ph-sw"><span>Music on the unit</span><button type="button" role="switch" aria-checked="true" data-set="music"></button></label>
+              <label class="ph-sw"><span>Incoming calls</span><button type="button" role="switch" aria-checked="true" data-set="calls"></button></label>
+              <label class="ph-sw"><span>Dark map</span><button type="button" role="switch" aria-checked="true" data-set="dark"></button></label>
+              <label class="ph-sw"><span>Miles</span><button type="button" role="switch" aria-checked="false" data-set="miles"></button></label>
+              <label class="ph-sw"><span>Relay for the group</span><button type="button" role="switch" aria-checked="true" data-set="relay"></button></label>
+            </div>
+            <button type="button" class="ph-btn wide" id="phTestCall">Test call</button>
+          </div>
+
+          <div class="ph-tabs" role="tablist" aria-label="App screens">
+            <button type="button" role="tab" aria-selected="true" data-go="ride"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Ride</button>
+            <button type="button" role="tab" aria-selected="false" data-go="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Talk</button>
+            <button type="button" role="tab" aria-selected="false" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- the link between them -->
+      <div class="wire" id="wire" aria-hidden="true"><i></i></div>
+
+      <!-- unit -->
+      <div class="sync-unit">
+        <div class="unit mini" id="miniUnit" aria-label="Demo of the unit screen">
+          <div class="unit-glass">
+            <div class="mu" id="mu">
+              <div class="mu-map" id="muMap" aria-hidden="true">
+                <svg viewBox="0 0 260 260"><path class="mu-road" d="M130 270V150l90-70"/><path class="mu-route" d="M130 270V150l90-70"/><circle cx="130" cy="196" r="9" class="mu-me"/></svg>
+              </div>
+              <div class="mu-top"><span>82%</span><span id="muPhone">phone linked</span></div>
+              <div class="mu-banner" id="muBanner" hidden><b>↱</b><span id="muTurn">300 m · Turn right</span></div>
+              <p class="mu-group" id="muGroup">Sunday Riders</p>
+              <button type="button" class="mu-ptt" id="muPtt">HOLD<br>TO TALK</button>
+              <div class="mu-pills">
+                <button type="button" id="muHf" aria-pressed="false">Hands-free</button>
+                <button type="button" id="muRelay" aria-pressed="true">Relay</button>
+              </div>
+              <p class="mu-music" id="muMusic">♪ Highway Song</p>
+              <div class="mu-toast" id="muToast" role="status"></div>
+              <div class="mu-call" id="muCall" hidden><p>Incoming call</p><b>Priya</b><div><button type="button" id="muAnswer">Answer</button><button type="button" id="muReject">Reject</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="sync-log" id="syncLog" aria-live="polite">Tap anything on the phone or on the unit. Watch the other one follow.</p>
+  </div>
+</section>
+
+<!-- ───────────── THREE TABS ───────────── -->
+<section class="app-tabs">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fig. B — What's in it</p>
+      <h2 class="reveal">Three tabs. Nothing to learn.</h2>
+      <p class="sec-sub reveal">Open it, pick where you're going, put the phone away. Everything you need on the move is on the unit by then.</p>
+    </div>
+    <div class="tabs3">
+      <article class="reveal">
+        <p class="tab-n">01</p>
+        <h3>Ride</h3>
+        <p class="tab-lede">A full-screen map with you and every other rider on it.</p>
+        <ul>
+          <li>Search for a place, or tap the map to drop a pin</li>
+          <li>One-tap chips for Home, Work, favourites and recent places</li>
+          <li>Route card with time and distance, then Start</li>
+          <li>Share the route with the group, or suggest one to whoever is leading</li>
+          <li>Reroutes on its own if you miss a turn</li>
+        </ul>
+      </article>
+      <article class="reveal">
+        <p class="tab-n">02</p>
+        <h3>Talk</h3>
+        <p class="tab-lede">Who's in the group, how far away, and how good the link is.</p>
+        <ul>
+          <li>Rider list with distance and signal for each one</li>
+          <li>Hold to talk, or switch to hands-free and just speak</li>
+          <li>Write a message that shows on every unit's screen</li>
+          <li>Hear the group through whatever headset your phone uses</li>
+          <li>A phone-to-phone mode for friends who don't have a unit yet</li>
+        </ul>
+      </article>
+      <article class="reveal">
+        <p class="tab-n">03</p>
+        <h3>Settings</h3>
+        <p class="tab-lede">Pair once, choose what the unit shows, done.</p>
+        <ul>
+          <li>Pair by scanning the QR on the unit, or type its six-digit code</li>
+          <li>Choose what reaches the handlebar: music, calls, and notifications app by app</li>
+          <li>Dark or light map, kilometres or miles, minimal view</li>
+          <li>Radio power on Auto, so the unit raises it as riders get further away and lowers it when they are close</li>
+          <li>Your name and bike colours, as the group sees you</li>
+          <li>Rider profile with emergency contact and blood group, one swipe away on the unit</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── WHAT SYNCS ───────────── -->
+<section class="app-sync">
+  <div class="wrap">
+    <div class="sec-head sec-head-dark">
+      <p class="fig reveal">Fig. C — Who's in charge of what</p>
+      <h2 class="reveal">Two screens, one state.</h2>
+      <p class="sec-sub reveal">You never have to wonder which one is right. Things you need with gloves on live on the unit. Things that need typing live on the phone. The rest can be changed from either.</p>
+    </div>
+    <div class="sync-cols">
+      <div class="reveal">
+        <h3><span class="arrow">⇄</span> Either one</h3>
+        <ul>
+          <li>Push-to-talk or hands-free</li>
+          <li>Relaying for the group, on or off</li>
+          <li>Radio power: automatic, or fixed at a level you pick</li>
+          <li>Dark or light map</li>
+          <li>The shared group route</li>
+          <li>Play, pause, skip and volume for your music</li>
+          <li>Answer or reject a call</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3><span class="arrow">→</span> Phone to unit</h3>
+        <ul>
+          <li>Destination, route and turn-by-turn</li>
+          <li>Map for the road ahead, kept on the unit for when signal drops</li>
+          <li>Now playing, caller name, chosen notifications</li>
+          <li>Messages you type to the group</li>
+          <li>Your name, bike colours and rider profile</li>
+          <li>Units, map style, minimal view</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3><span class="arrow">←</span> Unit to phone</h3>
+        <ul>
+          <li>Where every rider is, for the big map</li>
+          <li>Distance and signal for each rider</li>
+          <li>Unit battery and connection status</li>
+          <li>Meeting pin dropped from the handlebar</li>
+          <li>Find my phone: the unit can make it ring</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── SETUP ───────────── -->
+<section class="app-setup">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="fig reveal">Fig. D — First time</p>
+      <h2 class="reveal">Paired in about a minute.</h2>
+    </div>
+    <ol class="setup-steps">
+      <li class="reveal"><b>Open the app</b><span>It asks for the permissions it needs, with a plain reason for each.</span></li>
+      <li class="reveal"><b>Scan the unit</b><span>Point the camera at the QR on the unit's screen. No camera handy? Type the six-digit code.</span></li>
+      <li class="reveal"><b>Ride</b><span>The app reconnects by itself every time you switch the unit on. Leave the phone in your pocket.</span></li>
+    </ol>
+    <div class="app-foot reveal">
+      <div>
+        <h3>Phones</h3>
+        <p>Android 8 and newer today. The iPhone app is next on the list.</p>
+      </div>
+      <div>
+        <h3>No phone?</h3>
+        <p>The unit still talks, relays and shows the group. The app is a convenience, not a requirement.</p>
+      </div>
+      <div class="app-cta">
+        <a class="btn" href="index.html#notify">Get updates</a>
+        <a class="btn btn-ink" href="index.html#unit">See the unit</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <a class="brand" href="index.html" aria-label="MotoMesh, home">
+      <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M4 19 16 5l12 14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4" cy="19" r="3"/><circle cx="28" cy="19" r="3"/><circle class="brand-dot" cx="16" cy="5" r="3.6"/></svg>
+      <span>MotoMesh</span>
+    </a>
+    <p>The phone and unit above are a demo running in your browser.</p>
+    <p class="mute">© <span id="year">2026</span> MotoMesh</p>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/app.js" defer></script>
+<script src="js/feedback.js" defer></script>
+</body>
+</html>

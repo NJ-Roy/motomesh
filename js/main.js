@@ -13,7 +13,7 @@
     road: '#1d1e1a', roadEdge: '#2a2b26', dash: '#3d3e37',
     chalk: '#ece8df', mute: '#8d897d', signal: '#ff4f12', go: '#35c97a',
   };
-  const NAMES = ['You', 'Priya', 'Amit', 'Sam', 'Kiran', 'Dev', 'Meera', 'Arjun'];
+  const NAMES = ['You', 'Nj', 'Shiv', 'Anurag', 'Kuldeep', 'Roy', 'Aksh', 'Ravish'];
   const MAX_RELAYS = 4;
 
   /* ── ghost hand: performs a gesture on a real control so nobody has to be told it is live ── */

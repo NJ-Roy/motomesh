@@ -259,9 +259,9 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .unit-facts span { display: block; margin-top: 4px; color: var(--chalk-mute); font-size: 15.5px; max-width: 30ch; }
 
 /* ── live unit UI (466 x 466 design space, scaled by JS) ── */
-.ui { position: absolute; left: 0; top: 0; width: 466px; height: 466px; transform-origin: 0 0; overflow: hidden; background: #000; color: #fff; font-family: "Montserrat", "Archivo", system-ui, sans-serif; font-weight: 500; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.ui { position: absolute; left: 0; top: 0; width: 466px; height: 466px; transform-origin: 0 0; overflow: hidden; background: #000; color: #fff; font-family: "Montserrat", "Archivo", system-ui, sans-serif; font-weight: 500; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .ui button { font-family: inherit; font-weight: 500; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ui-track { display: flex; width: 2330px; height: 466px; will-change: transform; }
+.ui-track { display: flex; width: 1398px; height: 466px; will-change: transform; }
 .ui-page { position: relative; flex: none; width: 466px; height: 466px; overflow: hidden; }
 .unit.is-drag { cursor: grabbing; }
 .unit.is-drag .ui button { pointer-events: none; }
@@ -611,6 +611,24 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .nav-links a[aria-current]::after { transform: scaleX(1); }
 .spec-table a { color: inherit; }
 
+/* ── panels over the side pages: riders pulled up, settings pulled down ── */
+.ui-sheet { position: absolute; inset: 0; z-index: 3; background: #000; transition: transform .3s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+.ui-sheet.u-riders { transform: translateY(101%); }
+.ui-sheet.u-settings { transform: translateY(-101%); }
+.ui-sheet.open { transform: none; }
+.u-grab { position: absolute; left: 50%; width: 54px; height: 5px; margin-left: -27px; border-radius: 3px; background: #2b3440; }
+.u-riders .u-grab { top: 14px; }
+.u-settings .u-grab { bottom: 12px; }
+.ui-toast, .ui-dim { z-index: 4; }
+.u-set .u-done { display: block; margin: 18px auto 0; }
+.u-set { padding-bottom: 60px; }
+.unit.peek-up .ui-sheet.u-riders { animation: peekup 1.5s cubic-bezier(.4, 0, .2, 1); }
+.unit.peek-down .ui-sheet.u-settings { animation: peekdown 1.5s cubic-bezier(.4, 0, .2, 1); }
+@keyframes peekup { 0%, 100% { transform: translateY(101%); } 35%, 55% { transform: translateY(68%); } }
+@keyframes peekdown { 0%, 100% { transform: translateY(-101%); } 35%, 55% { transform: translateY(-68%); } }
+@media (prefers-reduced-motion: reduce) { .ui-sheet { transition: none; } .unit.peek-up .ui-sheet, .unit.peek-down .ui-sheet { animation: none; } }
+
+
 /* ── phone and tablet: section links in a menu ── */
 .nav-menu { display: none; position: relative; }
 .nav-menu summary { list-style: none; cursor: pointer; padding: 9px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--line-d); color: var(--chalk); font-size: 14.5px; font-weight: 600; user-select: none; -webkit-user-select: none; }
@@ -623,3 +641,45 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 @media (max-width: 380px) { .nav .btn-small { padding-inline: 12px; } .nav-menu summary { padding-inline: 12px; } }
 .load-fail { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 90; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--signal); color: #160700; font-size: 15px; text-align: center; }
 .load-fail a { color: inherit; font-weight: 700; }
+.ui-sheet .u-scroll { touch-action: none; overscroll-behavior: contain; }
+
+/* ── questions ── */
+.faq { padding: clamp(70px, 10vw, 130px) 0; }
+.faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(24px, 5vw, 70px); align-items: start; }
+.faq .sec-head { margin-bottom: 0; position: sticky; top: 100px; }
+.faq-list { border-top: 1px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font-size: clamp(17px, 1.5vw, 20px); font-weight: 700; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font-family: var(--mono); font-size: 22px; font-weight: 400; color: var(--signal-ink); transition: rotate .2s; }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { padding: 0 40px 22px 0; color: var(--mute); font-size: 16.5px; max-width: 62ch; }
+@media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } .faq .sec-head { position: static; margin-bottom: 26px; } .faq details p { padding-right: 0; } }
+
+/* ── unit demo, 19 Dec firmware: riders are a page again, your card pulls up, settings are one line each ── */
+.ui-sheet.u-owner { transform: translateY(101%); }
+.ui-sheet.u-owner.open { transform: none; }
+.u-owner .u-grab { top: 14px; }
+.unit.peek-up .ui-sheet.u-owner { animation: peekup 1.5s cubic-bezier(.4, 0, .2, 1); }
+.u-ownname { text-align: center; font-size: 30px; font-weight: 600; margin-top: 2px; }
+.u-card { margin: 14px 78px 0; }
+.u-card div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 2px solid #1f2a37; font-size: 18px; }
+.u-card dt { color: #8e98a3; font-size: 15.5px; }
+.u-card dd { margin: 0; font-weight: 600; }
+.u-row { position: relative; }
+.u-bat { position: absolute; right: 16px; top: 50%; translate: 0 -50%; text-decoration: none; font-size: 14px; color: #8e98a3; }
+.u-bat.low { color: #f87171; }
+.ui .u-scroll { touch-action: none; overscroll-behavior: contain; }
+.u-set { padding: 0 62px 60px; }
+.u-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 58px; border-top: 2px solid #16202b; font-size: 17px; color: #c5ccd4; }
+.u-line:first-child { border-top: 0; }
+.u-line .u-range { width: 170px; flex: none; }
+.u-step { display: flex; align-items: center; gap: 12px; }
+.u-step b { min-width: 26px; text-align: center; font-size: 26px; font-weight: 600; color: #fff; }
+.u-step .u-round { width: 44px; height: 44px; }
+.u-set .u-cyc { min-width: 104px; padding: 0 18px; height: 42px; font-size: 17px; border-color: #3b82f6; background: #12233d; }
+.u-val { font-weight: 600; color: #34d399; font-size: 16px; }
+.u-note { position: absolute; left: 76px; right: 76px; top: 58px; z-index: 2; display: grid; gap: 2px; padding: 12px 16px; border: 0; border-radius: 18px; background: #f4f6f8; color: #0f172a !important; text-align: left; opacity: 0; translate: 0 -16px; pointer-events: none; transition: opacity .25s, translate .25s; }
+.u-note.on { opacity: 1; translate: 0 0; pointer-events: auto; }
+.u-note b { font-size: 13px; font-weight: 600; color: #475569; }
+.u-note span { font-size: 17px; font-weight: 600; }

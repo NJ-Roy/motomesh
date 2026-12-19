@@ -10,7 +10,7 @@
 
   const S = { tab: 'ride', dest: null, nav: false, shared: false, handsfree: false, talking: false,
               music: true, calls: true, dark: true, miles: false, relay: true, power: 'Auto' };
-  const RIDERS = [['Priya', 0.3, 'Strong'], ['Amit', 0.8, 'Good'], ['Kiran', 1.4, 'Weak']];
+  const RIDERS = [['Nj', 0.3, 'Strong'], ['Shiv', 0.8, 'Good'], ['Anurag', 1.4, 'Weak']];
   const dist = (km) => S.miles ? (km * 0.621).toFixed(1) + ' mi' : km.toFixed(1) + ' km';
   const short = (m) => S.miles ? Math.round(m * 1.094 / 10) * 10 + ' yd' : m + ' m';
 
@@ -103,7 +103,7 @@
   });
   $('#phTestCall').addEventListener('click', () => {
     if (!S.calls) { log.textContent = 'Incoming calls are switched off for the unit. Turn them on above.'; return; }
-    $('#muCall').hidden = false; sync('phone', 'incoming call from Priya', $('#miniUnit'));
+    $('#muCall').hidden = false; sync('phone', 'incoming call from Nj', $('#miniUnit'));
   });
 
   // hold to talk, from either side

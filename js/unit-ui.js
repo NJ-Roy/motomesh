@@ -34,12 +34,12 @@
 
   // s = how far along the route a rider is from you, in metres (+ ahead, - behind)
   const RIDERS = [
-    { n: 'Priya', b: 76, via: 'direct', s: -260, w: 0.41, p: 0.3 },
-    { n: 'Amit', b: 58, via: 'direct', s: 640, w: 0.33, p: 1.7 },
-    { n: 'Kiran', b: 91, via: '1 relay', s: -900, w: 0.29, p: 2.9 },
-    { n: 'Sam', b: 17, via: '2 relays', s: 6900, w: 0.24, p: 4.1 },
-    { n: 'Dev', b: 64, via: '1 relay', s: -2100, w: 0.37, p: 5.2 },
-    { n: 'Meera', b: 83, via: 'direct', s: 1150, w: 0.45, p: 0.9 },
+    { n: 'Nj', b: 76, via: 'direct', s: -260, w: 0.41, p: 0.3 },
+    { n: 'Shiv', b: 58, via: 'direct', s: 640, w: 0.33, p: 1.7 },
+    { n: 'Anurag', b: 91, via: '1 relay', s: -900, w: 0.29, p: 2.9 },
+    { n: 'Kuldeep', b: 17, via: '2 relays', s: 6900, w: 0.24, p: 4.1 },
+    { n: 'Roy', b: 64, via: '1 relay', s: -2100, w: 0.37, p: 5.2 },
+    { n: 'Aksh', b: 83, via: 'direct', s: 1150, w: 0.45, p: 0.9 },
   ];
   // Where a rider is right now, relative to you (x = to your right, y = ahead).
   // Everyone is on the same route: ahead of you they follow it round the next turn,
@@ -143,17 +143,17 @@
 
     </div>
     <div class="ui-dots" id="uiDots">${'<i></i>'.repeat(NP)}</div>
-    <button type="button" class="u-note" id="uNote"><b>Messages</b><span>Priya: Fuel stop in 5 km?</span></button>
+    <button type="button" class="u-note" id="uNote"><b>Messages</b><span>Nj: Fuel stop in 5 km?</span></button>
 
     <section class="ui-sheet u-owner" id="uShOwner" aria-label="Your card">
       <i class="u-grab"></i>
       <h4 class="u-title u-title-sm">This unit belongs to</h4>
-      <p class="u-ownname">Arjun Rao</p>
+      <p class="u-ownname">Ravish</p>
       <dl class="u-card">
         <div><dt>Channel</dt><dd data-ch>3</dd></div>
         <div><dt>Battery</dt><dd>82%</dd></div>
         <div><dt>Blood group</dt><dd>O+</dd></div>
-        <div><dt>Emergency</dt><dd>Meera Rao</dd></div>
+        <div><dt>Emergency</dt><dd>Anurag</dd></div>
         <div><dt>Call</dt><dd>98••• ••210</dd></div>
       </dl>
     </section>
@@ -336,7 +336,7 @@
   // other riders talk now and then, so the screen behaves like it does on a ride
   let visible = false, beat = 0;
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; tickMap(); }, { threshold: 0.2 }).observe(host);
-  const VOICES = ['Priya', 'Amit', 'Kiran', 'Meera'];
+  const VOICES = ['Nj', 'Shiv', 'Anurag', 'Aksh'];
   if (!RM) setInterval(() => {
     if (!visible || document.hidden) return;
     beat++;

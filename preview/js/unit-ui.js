@@ -12,34 +12,34 @@
   const SIZE = 466;
 
   // Three side pages you swipe between, and two panels that slide over any of them:
-  // the riders pulled up from the bottom, the settings pulled down from the top.
+  // your own card pulled up from the bottom, the settings pulled down from the top.
   const NP = 3;
   const PAGES = [
     { id: 'talk', name: 'Talk', title: 'One button, sized for a glove',
-      text: 'Hold to talk, or switch to hands-free and just speak. The screen always shows who has the floor and how many riders are in the mesh.',
+      text: 'Hold to talk, or switch to hands-free and just speak. The screen always shows who has the floor, your channel and how many riders are on it.',
       tries: ['Press and hold the big button', 'Switch to Hands-free, then tap to mute', 'Try talking while someone else is speaking'] },
     { id: 'map', name: 'Map', title: 'Navigation with your group on it',
-      text: 'A heading-up map with your route, the next turn and every rider in the group. The map is stored on the unit, so it keeps moving with no signal.',
+      text: 'A heading-up map with your route, the next turn and every rider in the group. It also shows calls and notifications from your phone, so the phone can stay in your pocket.',
       tries: ['Pick a scene above to see each behaviour on its own', 'Hold the mic to talk without leaving the map', 'Long-press PIN to share a meeting point'] },
-    { id: 'group', name: 'Channel', title: 'One number connects the group',
-      text: 'Pick a channel, 1 to 8, and tell the others the number. Everyone on the same channel is connected: nothing to scan, no code to share, nobody hosting.',
-      tries: ['Change the channel with the arrows', 'Swipe back to Talk and see the channel at the top', 'Pick another number and the group you left carries on without you'] },
-    { id: 'riders', name: 'Riders', title: 'Swipe up: who is out there, and how far',
-      text: 'From any screen, swipe up and the rider list slides over it. Each rider shows how their voice reaches you and the straight-line distance from you to them, worked out on your unit. Swipe down to put it away.',
-      tries: ['Swipe up on the screen, then down to close', 'Watch the distances change as the group moves', 'Watch the highlight follow whoever is talking'] },
-    { id: 'settings', name: 'Settings', title: 'Pull down: the few things worth changing',
-      text: 'Like the shade on a phone, settings pull down over whatever you are looking at. Brightness, volume, talk through the unit or your phone, radio power and relay. No nested menus.',
-      tries: ['Pull down on the screen, then tap Done', 'Leave Radio power on Auto and the unit uses only what it needs', 'Drag the brightness slider and watch the screen'] },
+    { id: 'riders', name: 'Riders', title: 'Who is out there, and how far',
+      text: 'Everyone on your channel in one list: how their voice reaches you, the straight-line distance from you to them, and how much battery their unit has left.',
+      tries: ['Watch the distances change as the group moves', 'Scroll the list', 'Watch the highlight follow whoever is talking'] },
+    { id: 'you', name: 'Your card', title: 'Swipe up: whose unit this is',
+      text: 'From any screen, swipe up for your own card: name, channel and battery, plus the emergency contact and blood group you entered in the app. If something goes wrong, whoever reaches you first can read it.',
+      tries: ['Swipe up on the screen, then down to close', 'The details come from Your profile in the app', 'It works with no phone connected'] },
+    { id: 'settings', name: 'Settings', title: 'Pull down: one line each',
+      text: 'Settings pull down over whatever you are looking at, like the shade on a phone. One line per setting, with the channel first. No nested menus.',
+      tries: ['Pull down on the screen, then change the channel', 'Tap Radio power to step through Auto, Low, Mid, High', 'Drag the brightness slider and watch the screen'] },
   ];
 
   // s = how far along the route a rider is from you, in metres (+ ahead, - behind)
   const RIDERS = [
-    { n: 'Priya', via: 'direct', s: -260, w: 0.41, p: 0.3 },
-    { n: 'Amit', via: 'direct', s: 640, w: 0.33, p: 1.7 },
-    { n: 'Kiran', via: '1 relay', s: -900, w: 0.29, p: 2.9 },
-    { n: 'Sam', via: '2 relays', s: 6900, w: 0.24, p: 4.1 },
-    { n: 'Dev', via: '1 relay', s: -2100, w: 0.37, p: 5.2 },
-    { n: 'Meera', via: 'direct', s: 1150, w: 0.45, p: 0.9 },
+    { n: 'Priya', b: 76, via: 'direct', s: -260, w: 0.41, p: 0.3 },
+    { n: 'Amit', b: 58, via: 'direct', s: 640, w: 0.33, p: 1.7 },
+    { n: 'Kiran', b: 91, via: '1 relay', s: -900, w: 0.29, p: 2.9 },
+    { n: 'Sam', b: 17, via: '2 relays', s: 6900, w: 0.24, p: 4.1 },
+    { n: 'Dev', b: 64, via: '1 relay', s: -2100, w: 0.37, p: 5.2 },
+    { n: 'Meera', b: 83, via: 'direct', s: 1150, w: 0.45, p: 0.9 },
   ];
   // Where a rider is right now, relative to you (x = to your right, y = ahead).
   // Everyone is on the same route: ahead of you they follow it round the next turn,
@@ -134,41 +134,40 @@
         <div class="u-call" id="uCall"><p>Incoming call</p><b>Mom</b><div><button type="button" id="uReject">Reject</button><button type="button" id="uAnswer">Answer</button></div></div>
       </section>
 
-      <section class="ui-page u-group" aria-label="Channel screen">
-        <h4 class="u-title" data-group-name>Channel 3</h4>
-        <p class="u-sub">Everyone on the same channel is connected</p>
-        <div class="u-chan u-chan-page">
-          <button type="button" class="u-round" id="uChPrev" aria-label="Previous channel">${ico.l}</button>
-          <span id="uChLabel">3</span>
-          <button type="button" class="u-round" id="uChNext" aria-label="Next channel">${ico.r}</button>
+      <section class="ui-page u-riders" aria-label="Riders screen">
+        <h4 class="u-title u-title-sm">Riders (${RIDERS.length})</h4>
+        <div class="u-scroll" id="uRiders">
+          ${RIDERS.map((r) => `<div class="u-row" data-n="${r.n}"><i></i><div><b>${r.n}<em>${ico.spk}</em></b><span>${r.via} - <u></u></span></div><s class="u-bat${r.b < 20 ? ' low' : ''}">${r.b}%</s></div>`).join('')}
         </div>
-        <p class="u-openhint">Tell the others the number.<br>Nothing to scan, nobody hosting.</p>
       </section>
 
     </div>
     <div class="ui-dots" id="uiDots">${'<i></i>'.repeat(NP)}</div>
+    <button type="button" class="u-note" id="uNote"><b>Messages</b><span>Priya: Fuel stop in 5 km?</span></button>
 
-    <section class="ui-sheet u-riders" id="uShRiders" aria-label="Riders panel">
+    <section class="ui-sheet u-owner" id="uShOwner" aria-label="Your card">
       <i class="u-grab"></i>
-      <h4 class="u-title u-title-sm">Riders (${RIDERS.length})</h4>
-      <div class="u-scroll" id="uRiders">
-        ${RIDERS.map((r) => `<div class="u-row" data-n="${r.n}"><i></i><div><b>${r.n}<em>${ico.spk}</em></b><span>${r.via} - <u></u></span></div></div>`).join('')}
-      </div>
+      <h4 class="u-title u-title-sm">This unit belongs to</h4>
+      <p class="u-ownname">Arjun Rao</p>
+      <dl class="u-card">
+        <div><dt>Channel</dt><dd data-ch>3</dd></div>
+        <div><dt>Battery</dt><dd>82%</dd></div>
+        <div><dt>Blood group</dt><dd>O+</dd></div>
+        <div><dt>Emergency</dt><dd>Meera Rao</dd></div>
+        <div><dt>Call</dt><dd>98••• ••210</dd></div>
+      </dl>
     </section>
 
     <section class="ui-sheet u-settings" id="uShSettings" aria-label="Settings panel">
       <h4 class="u-title u-title-sm">Settings</h4>
       <div class="u-scroll u-set" id="uSet">
-        <label>Screen brightness<input type="range" class="u-range" id="uBright" min="15" max="100" value="72"></label>
-        <label>Speaker volume<input type="range" class="u-range" id="uVol" min="0" max="100" value="82"></label>
-        <p>Talk through</p>
-        <div class="u-seg" id="uRouteSeg"><button type="button" class="is-on" data-v="unit">Unit</button><button type="button" data-v="phone">Phone</button></div>
-        <p>Radio power</p>
-        <div class="u-seg u-seg4" id="uPowerSeg"><button type="button" class="is-on" data-v="auto">Auto</button><button type="button" data-v="low">Low</button><button type="button" data-v="mid">Mid</button><button type="button" data-v="high">High</button></div>
-        <p class="u-setnote" id="uPowerNote">Auto: the unit turns itself up as riders spread out and down when they are close.</p>
-        <p>Relay for other riders</p>
-        <button type="button" class="u-toggle is-on" id="uRelay" role="switch" aria-checked="true" aria-label="Relay for other riders"><i></i></button>
-        <p class="u-setnote" id="uSetNote">Your unit passes voice along for riders who are out of each other's range.</p>
+        <div class="u-line"><span>Channel</span><div class="u-step"><button type="button" class="u-round" id="uChPrev" aria-label="Previous channel">${ico.l}</button><b id="uChLabel">3</b><button type="button" class="u-round" id="uChNext" aria-label="Next channel">${ico.r}</button></div></div>
+        <div class="u-line"><span>Brightness</span><input type="range" class="u-range" id="uBright" min="15" max="100" value="72" aria-label="Screen brightness"></div>
+        <div class="u-line"><span>Volume</span><input type="range" class="u-range" id="uVol" min="0" max="100" value="82" aria-label="Speaker volume"></div>
+        <div class="u-line"><span>Talk through</span><button type="button" class="u-pill u-cyc" id="uRouteBtn">Unit</button></div>
+        <div class="u-line"><span>Radio power</span><button type="button" class="u-pill u-cyc" id="uPowerBtn">Auto</button></div>
+        <div class="u-line"><span>Relay</span><button type="button" class="u-toggle is-on" id="uRelay" role="switch" aria-checked="true" aria-label="Relay for other riders"><i></i></button></div>
+        <div class="u-line"><span>Phone app</span><b class="u-val">Paired</b></div>
         <button type="button" class="u-pill u-done" id="uDone">Done</button>
       </div>
       <i class="u-grab"></i>
@@ -205,15 +204,15 @@
   }
   if (ex.states) ex.states.addEventListener('click', (e) => { const b = e.target.closest('[data-scene]'); if (b) setScene(b.dataset.scene); });
 
-  const view = () => S.sheet === 'riders' ? NP : S.sheet === 'settings' ? NP + 1 : S.page;
-  const shRiders = $('#uShRiders'), shSet = $('#uShSettings');
+  const view = () => S.sheet === 'you' ? NP : S.sheet === 'settings' ? NP + 1 : S.page;
+  const shOwner = $('#uShOwner'), shSet = $('#uShSettings');
   function go(v, instant) {
     const before = view();
     if (v < NP) { S.page = v; S.sheet = null; } else S.sheet = PAGES[v].id;
     const changed = v !== before;
     track.style.transition = instant || RM ? 'none' : 'transform .3s cubic-bezier(.2,.7,.2,1)';
     track.style.transform = `translateX(${-S.page * SIZE}px)`;
-    shRiders.classList.toggle('open', S.sheet === 'riders');
+    shOwner.classList.toggle('open', S.sheet === 'you');
     shSet.classList.toggle('open', S.sheet === 'settings');
     if (S.sheet === 'settings' && changed) $('#uSet').scrollTop = 0;
     dots.forEach((d, i) => d.classList.toggle('on', i === S.page));
@@ -238,7 +237,7 @@
   const atEnd = (el, dir) => !el || (dir < 0 ? el.scrollTop <= 2 : el.scrollHeight - el.clientHeight - el.scrollTop <= 2);
   function swipe(dir, list) {            // dir: 'l' | 'r' | 'u' | 'd'
     if (S.sheet === 'settings') { if (dir === 'u' && atEnd(list, 1)) go(S.page); else return false; }
-    else if (S.sheet === 'riders') { if (dir === 'd' && atEnd(list, -1)) go(S.page); else return false; }
+    else if (S.sheet === 'you') { if (dir === 'd') go(S.page); else return false; }
     else if (dir === 'l') go(clamp(S.page + 1, 0, NP - 1));
     else if (dir === 'r') go(clamp(S.page - 1, 0, NP - 1));
     else if (dir === 'd') go(NP + 1);
@@ -257,8 +256,8 @@
     const ax = Math.abs(dx), ay = Math.abs(dy);
     // a finger inside a list scrolls it; only a pull past the end of the list goes on to close the panel
     if (drag.list && !drag.mouse && ay > 6 && ay >= ax) {
-      const closing = (S.sheet === 'riders' && dy > 0 && drag.atTop) || (S.sheet === 'settings' && dy < 0 && drag.atBottom);
-      if (!closing) { drag.list.scrollTop = drag.top - dy; if (ay > 10) { swiped = true; setTimeout(() => { swiped = false; }, 350); } return; }
+      const past = (dy > 0 && drag.atTop) || (dy < 0 && drag.atBottom);   // pulled past the end: let the swipe through
+      if (!past) { drag.list.scrollTop = drag.top - dy; if (ay > 10) { swiped = true; setTimeout(() => { swiped = false; }, 350); } return; }
     }
     if (Math.max(ax, ay) < 34) return;
     const dir = ax > ay * 1.2 ? (dx < 0 ? 'l' : 'r') : ay > ax * 1.2 ? (dy < 0 ? 'u' : 'd') : null;
@@ -275,9 +274,8 @@
   ui.addEventListener('contextmenu', (e) => e.preventDefault());
   // mouse wheel past the end of a list closes its panel, the way a pull does on the unit
   ui.addEventListener('wheel', (e) => {
-    if (!S.sheet) return;
-    const list = S.sheet === 'riders' ? $('#uRiders') : $('#uSet');
-    if ((S.sheet === 'riders' && e.deltaY < -30 && atEnd(list, -1)) || (S.sheet === 'settings' && e.deltaY > 30 && atEnd(list, 1))) { e.preventDefault(); go(S.page); }
+    if (S.sheet !== 'settings') return;
+    if (e.deltaY > 30 && atEnd($('#uSet'), 1)) { e.preventDefault(); go(S.page); }
   }, { passive: false });
 
   host.addEventListener('keydown', (e) => {
@@ -453,6 +451,7 @@
   const chLbl = $('#uChLabel');
   function paintChannel() {
     chLbl.textContent = S.ch;
+    $$('[data-ch]').forEach((e) => { e.textContent = S.ch; });
     $$('[data-group-name]').forEach((e) => { e.textContent = `Channel ${S.ch}`; });
   }
   const stepChannel = (d) => { S.ch = (S.ch - 1 + d + 8) % 8 + 1; paintChannel(); toast(`Channel ${S.ch}: everyone on it is connected`); };
@@ -467,22 +466,22 @@
   bright.addEventListener('input', () => { fill(bright); dim.style.opacity = (1 - bright.value / 100) * 0.82; });
   vol.addEventListener('input', () => fill(vol));
   fill(bright); fill(vol); dim.style.opacity = (1 - bright.value / 100) * 0.82;
-  const seg = (id, fn) => $$(id + ' button').forEach((b) => b.addEventListener('click', () => {
-    $$(id + ' button').forEach((x) => x.classList.toggle('is-on', x === b)); fn(b.dataset.v);
-  }));
-  seg('#uRouteSeg', (v) => { S.route = v; foot.textContent = `radio ok - ${v} audio`; toast(v === 'phone' ? 'Talking through your phone and headset' : 'Talking through the unit'); });
-  seg('#uPowerSeg', (v) => {
-    S.power = v;
-    $('#uPowerNote').textContent = v === 'auto' ? 'Auto: the unit turns itself up as riders spread out and down when they are close.' : `Fixed at ${v}. Auto usually reaches further on less battery.`;
-  });
+  const cycle = (id, opts, fn) => { const b = $(id); b.addEventListener('click', () => { const i = (opts.indexOf(b.textContent) + 1) % opts.length; b.textContent = opts[i]; fn(opts[i]); }); };
+  cycle('#uRouteBtn', ['Unit', 'Phone'], (v) => { S.route = v.toLowerCase(); foot.textContent = `radio ok - ${S.route} audio`; toast(v === 'Phone' ? 'Talking through your phone and headset' : 'Talking through the unit'); });
+  cycle('#uPowerBtn', ['Auto', 'Low', 'Mid', 'High'], (v) => { S.power = v.toLowerCase(); toast(v === 'Auto' ? 'Auto: power follows how far the riders are' : `Radio power fixed at ${v.toLowerCase()}`); });
   $('#uDone').addEventListener('click', () => go(S.page));
   const relay = $('#uRelay');
   relay.addEventListener('click', () => {
     S.relay = !S.relay; relay.classList.toggle('is-on', S.relay); relay.setAttribute('aria-checked', S.relay);
-    $('#uSetNote').textContent = S.relay ? 'Your unit passes voice along for riders who are out of each other’s range.' : 'Your unit only talks and listens. Other riders will not be relayed through you.';
+    toast(S.relay ? 'Relaying for riders out of each other’s range' : 'Not relaying: you only talk and listen');
   });
 
-  if (ex.hint) ex.hint.textContent = 'Swipe sideways for screens, up for riders, down for settings.';
+  const note = $('#uNote'); let noteT = 0;
+  const showNote = () => { note.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('on'), 8000); };
+  note.addEventListener('click', () => { clearTimeout(noteT); note.classList.remove('on'); });
+  if (!RM) setInterval(() => { if (visible && !document.hidden && !S.sheet && !S.talking && M.mode !== 'call') showNote(); }, 26000);
+
+  if (ex.hint) ex.hint.textContent = 'Swipe sideways for screens, up for your card, down for settings.';
 
   // first-time visitors: a hand swipes the screen, then holds the talk button, until someone touches it
   const G = window.MMGhost && !RM ? window.MMGhost(host) : null;
@@ -508,7 +507,7 @@
       later(() => { G.press(true); if (!S.talker && S.mode === 'ptt') { cueTalk = true; startTalk(); } }, 850);
       later(() => { G.press(false); if (cueTalk) { cueTalk = false; stopTalk(); } }, 2500);
       later(() => G.hide(), 2900);
-    } else if (c === 2) {                                   // pull the riders up a little
+    } else if (c === 2) {                                   // pull your card up a little
       G.to(ui, 0.5, 0.8);
       later(() => { G.press(true); G.to(ui, 0.5, 0.52); host.classList.add('peek-up'); }, 500);
       later(() => { G.press(false); }, 1500);

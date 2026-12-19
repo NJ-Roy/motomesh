@@ -655,3 +655,31 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .faq details[open] summary::after { rotate: 45deg; }
 .faq details p { padding: 0 40px 22px 0; color: var(--mute); font-size: 16.5px; max-width: 62ch; }
 @media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; } .faq .sec-head { position: static; margin-bottom: 26px; } .faq details p { padding-right: 0; } }
+
+/* ── unit demo, 19 Dec firmware: riders are a page again, your card pulls up, settings are one line each ── */
+.ui-sheet.u-owner { transform: translateY(101%); }
+.ui-sheet.u-owner.open { transform: none; }
+.u-owner .u-grab { top: 14px; }
+.unit.peek-up .ui-sheet.u-owner { animation: peekup 1.5s cubic-bezier(.4, 0, .2, 1); }
+.u-ownname { text-align: center; font-size: 30px; font-weight: 600; margin-top: 2px; }
+.u-card { margin: 14px 78px 0; }
+.u-card div { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0; border-top: 2px solid #1f2a37; font-size: 18px; }
+.u-card dt { color: #8e98a3; font-size: 15.5px; }
+.u-card dd { margin: 0; font-weight: 600; }
+.u-row { position: relative; }
+.u-bat { position: absolute; right: 16px; top: 50%; translate: 0 -50%; text-decoration: none; font-size: 14px; color: #8e98a3; }
+.u-bat.low { color: #f87171; }
+.ui .u-scroll { touch-action: none; overscroll-behavior: contain; }
+.u-set { padding: 0 62px 60px; }
+.u-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 58px; border-top: 2px solid #16202b; font-size: 17px; color: #c5ccd4; }
+.u-line:first-child { border-top: 0; }
+.u-line .u-range { width: 170px; flex: none; }
+.u-step { display: flex; align-items: center; gap: 12px; }
+.u-step b { min-width: 26px; text-align: center; font-size: 26px; font-weight: 600; color: #fff; }
+.u-step .u-round { width: 44px; height: 44px; }
+.u-set .u-cyc { min-width: 104px; padding: 0 18px; height: 42px; font-size: 17px; border-color: #3b82f6; background: #12233d; }
+.u-val { font-weight: 600; color: #34d399; font-size: 16px; }
+.u-note { position: absolute; left: 76px; right: 76px; top: 58px; z-index: 2; display: grid; gap: 2px; padding: 12px 16px; border: 0; border-radius: 18px; background: #f4f6f8; color: #0f172a !important; text-align: left; opacity: 0; translate: 0 -16px; pointer-events: none; transition: opacity .25s, translate .25s; }
+.u-note.on { opacity: 1; translate: 0 0; pointer-events: auto; }
+.u-note b { font-size: 13px; font-weight: 600; color: #475569; }
+.u-note span { font-size: 17px; font-weight: 600; }

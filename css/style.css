@@ -347,6 +347,12 @@ input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .u-gmsg { position: absolute; left: 0; right: 0; top: 331px; text-align: center; font-size: 15px; color: #f5a524; }
 .u-chan { position: absolute; left: 0; right: 0; top: 361px; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 20px; }
 .u-chan > span { min-width: 84px; text-align: center; }
+/* the channel: a row at the top of the settings on the live page, a page of its own in the review copy */
+.u-chan-row { position: static; justify-content: flex-start; gap: 8px; margin: 2px 0 6px; font-size: 26px; }
+.u-chan-row > span { min-width: 44px; }
+.u-chan-page { top: 205px; font-size: 54px; gap: 18px; }
+.u-chan-page > span { min-width: 70px; }
+.u-group .u-openhint { top: 318px; }
 .u-round { width: 54px; height: 44px; border-radius: 22px; background: #0f1822; border: 2px solid #1f2a37; display: grid; place-items: center; }
 .u-round:active, .u-use:active { background: #1a2636; }
 .u-use { padding: 0 16px; font-size: 20px; margin-left: 6px; }

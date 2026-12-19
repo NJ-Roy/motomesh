@@ -31,7 +31,7 @@
     <a href="app.html">The app</a>
     <a href="#fits">Your gear</a>
     <a href="#voice">Voice</a>
-    <a href="#pairing">Pairing</a>
+    <a href="#pairing">Channels</a>
     <a href="#specs">Specs</a>
   </nav>
   <div class="nav-right">
@@ -44,7 +44,7 @@
         <a href="app.html">The app</a>
         <a href="#fits">Your gear</a>
         <a href="#voice">Voice</a>
-        <a href="#pairing">Pairing</a>
+        <a href="#pairing">Channels</a>
         <a href="#specs">Specs</a>
         <a href="#faq">Questions</a>
       </div>
@@ -304,39 +304,26 @@
 <section class="pair" id="pairing">
   <div class="wrap pair-grid">
     <div class="pair-copy">
-      <p class="fig reveal">Fig. 04 — Groups</p>
-      <h2 class="reveal">Ten riders paired before the engines warm up.</h2>
+      <p class="fig reveal">Fig. 04 — Channels</p>
+      <h2 class="reveal">Ten riders connected before the engines warm up.</h2>
 
-      <div class="seg reveal" role="tablist" aria-label="Group type">
-        <button type="button" role="tab" aria-selected="true" id="segPrivate" aria-controls="panePrivate">Private group</button>
-        <button type="button" role="tab" aria-selected="false" id="segOpen" aria-controls="paneOpen">Open mesh</button>
-      </div>
-
-      <div id="panePrivate" role="tabpanel" aria-labelledby="segPrivate" class="pane reveal">
+      <div class="pane reveal">
         <ol class="steps">
-          <li><b>The leader taps Host.</b> A QR code appears on the unit.</li>
-          <li><b>Everyone scans it</b> with the app. No phone handy? Click the unit's button three times instead.</li>
-          <li><b>That's the group.</b> One host session takes as many riders as turn up. After that nobody is in charge: if the host rides off or switches off, everyone else stays connected to each other.</li>
+          <li><b>Pick a channel, 1 to 8.</b> It is the first line of the unit's settings, and it is in the app too.</li>
+          <li><b>Tell the others the number.</b> They pick the same one.</li>
+          <li><b>That's the group.</b> Nothing to scan, no code to share, and nobody in charge: if any rider leaves or switches off, everyone else stays connected to each other.</li>
         </ol>
-        <p class="small">Voice is encrypted with a key that belongs to your group alone, and the key itself is never sent over the air. Units outside the group simply ignore you.</p>
-      </div>
-
-      <div id="paneOpen" role="tabpanel" aria-labelledby="segOpen" class="pane" hidden>
-        <ol class="steps">
-          <li><b>Pick one of 8 open channels</b> on the Group screen.</li>
-          <li><b>Tap Use.</b> There is no step three.</li>
-        </ol>
-        <p class="small">Anyone on the same channel can hear and talk. Handy for rallies, breakfast runs and riders you only met at the fuel stop.</p>
+        <p class="small">Anyone on the same channel can hear and talk, so a channel is shared, not private. If another group turns up on yours, agree on a different number and carry on.</p>
       </div>
     </div>
 
     <div class="pair-device reveal">
       <div class="unit unit-sm">
         <div class="unit-glass">
-          <img id="pairImg" src="assets/screens/group-private.webp" width="466" height="466" alt="Group screen showing a private group QR code with Host and Join buttons" loading="lazy" draggable="false">
+          <img id="pairImg" src="assets/screens/channel.webp" width="466" height="466" alt="Settings screen with the channel on its first line, set to channel 3, with arrows to change it" loading="lazy" draggable="false">
         </div>
       </div>
-      <p class="ex-hint" id="pairCap">Group screen, private group</p>
+      <p class="ex-hint" id="pairCap">Settings, with the channel on the first line</p>
     </div>
   </div>
 </section>
@@ -365,7 +352,7 @@
     <div class="stats">
       <div class="reveal"><b>5–6 km</b><span>of road from the first rider to the last</span></div>
       <div class="reveal"><b><span data-count="64">0</span></b><span>riders in one group, any number listening</span></div>
-      <div class="reveal"><b><span data-count="8">0</span></b><span>open channels for public rides</span></div>
+      <div class="reveal"><b><span data-count="8">0</span></b><span>channels, and one number is all a group shares</span></div>
       <div class="reveal"><b><span data-count="2500">0</span> mAh</b><span>rechargeable battery in every unit</span></div>
     </div>
 
@@ -377,7 +364,7 @@
         <tr><th scope="row">Radio power</th><td>Sets itself. Each unit turns its power up as the group spreads out and down when riders are close, which saves battery. You can also fix it at Low, Mid or High.</td></tr>
         <tr><th scope="row">Voice</th><td>Natural wideband speech in three quality levels, chosen automatically. One talker at a time. Push-to-talk or hands-free.</td></tr>
         <tr><th scope="row">Microphones</th><td>Two, with wind-noise suppression, automatic gain and voice detection.</td></tr>
-        <tr><th scope="row">Privacy</th><td>Encrypted voice in private groups. QR or button pairing. 8 open channels for public rides.</td></tr>
+        <tr><th scope="row">Groups</th><td>Eight channels. Everyone on the same channel is connected, with nothing to pair or scan. A channel is shared with anyone who picks it.</td></tr>
         <tr><th scope="row">Display</th><td>Circular touchscreen. Riders one swipe up, settings one pull down, from any screen.</td></tr>
         <tr><th scope="row">Navigation</th><td>Heading-up map, turn banner, riders on the map, shared group route and meeting pin. Map tiles cached on microSD.</td></tr>
         <tr><th scope="row">Phone link</th><td>Wireless link to your phone for music, calls and navigation. Android app today. <a href="app.html">See the app</a>.</td></tr>
@@ -401,7 +388,7 @@
         <h3><i class="dot dot-go"></i>Working today</h3>
         <ul>
           <li>Self-healing mesh voice between units</li>
-          <li>Private groups and open channels</li>
+          <li>Eight channels, with no pairing between riders</li>
           <li>Works with the headset or earphones you already own</li>
           <li>Stand-alone use for backup cars and crew, no phone needed</li>
           <li>Live tracking of every rider on the map</li>
@@ -439,7 +426,7 @@
       <details><summary>Do I have to use the app?</summary><p>No. The unit talks, relays, shows the riders and joins groups by itself. The app adds route planning, a bigger map, messages and a few settings. A backup car or crew member can carry a unit with no phone connected.</p></details>
       <details><summary>How far does it reach?</summary><p>About 5 to 6 km of road from the first rider to the last, with the riders in between passing the voice along. Fewer riders, hills and buildings shorten that, and open country stretches it. A rider who drops out of reach rejoins by themselves when they close the gap.</p></details>
       <details><summary>How many riders can be in a group?</summary><p>Up to 64 in one group. One rider talks at a time and everybody else hears them, which keeps the channel clear at speed.</p></details>
-      <details><summary>Can other people listen in?</summary><p>Not to a private group. Its voice is encrypted with a key that only your group holds, and you join by scanning a code on the leader’s unit. Open channels are the opposite on purpose: anyone on the same channel can hear and talk, which suits rallies and public rides.</p></details>
+      <details><summary>Can other people listen in?</summary><p>Anyone who picks the same channel can hear and talk. That is what makes joining so quick: there is nothing to pair. If strangers turn up on your channel, agree on another number and the whole group moves in a few seconds.</p></details>
       <details><summary>Does it work with an iPhone?</summary><p>The app is on Android today and the iPhone app is next. Until then an iPhone rider can still use the unit on its own, with its speaker and microphones.</p></details>
       <details><summary>Can I use it in my country?</summary><p>Radio rules differ from country to country. We will list where it can be used before the first batch goes on sale. Until then, please check your local rules.</p></details>
       <details><summary>When can I buy one, and for how much?</summary><p>It is a working prototype heading for a first production run, so there is no date or price yet. Leave your email below and you will get one message when the first batch is ready.</p></details>

@@ -604,32 +604,6 @@
     crew: { chain: ['Riders', '~Backup car', '~*Support crew'], text: 'In a hand or a jacket pocket. Mechanics, marshals and medics carry the same unit and are part of the same conversation as the riders.' },
   });
 
-  /* ── Fig. 04: private / open ── */
-  const segP = $('#segPrivate'), segO = $('#segOpen'), pairImg = $('#pairImg');
-  if (segP && segO && pairImg) {
-    const set = (open) => {
-      segP.setAttribute('aria-selected', !open); segO.setAttribute('aria-selected', open);
-      segP.tabIndex = open ? -1 : 0; segO.tabIndex = open ? 0 : -1;
-      $('#panePrivate').hidden = open; $('#paneOpen').hidden = !open;
-      $('#paneOpen').classList.add('is-in');
-      pairImg.classList.add('is-out');
-      setTimeout(() => {
-        pairImg.src = `assets/screens/${open ? 'group-open' : 'group-private'}.webp`;
-        pairImg.alt = open ? 'Group screen on an Open Mesh channel with channel picker' : 'Group screen showing a private group QR code with Host and Join buttons';
-        pairImg.classList.remove('is-out');
-      }, RM ? 0 : 170);
-      $('#pairCap').textContent = open ? 'Group screen, open mesh' : 'Group screen, private group';
-    };
-    segP.addEventListener('click', () => set(false));
-    demoTaps(segP.parentElement, [{ el: segO }, { el: segP }], { passes: 2, every: 3800 });
-    segO.addEventListener('click', () => set(true));
-    [segP, segO].forEach((b) => b.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      const open = b === segP; set(open); (open ? segO : segP).focus();
-    }));
-  }
-
   /* ── scroll: reveals, counters, nav state, odometer ── */
   const reveals = $$('.reveal');
   if ('IntersectionObserver' in window && !RM) {

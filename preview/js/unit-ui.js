@@ -21,9 +21,9 @@
     { id: 'map', name: 'Map', title: 'Navigation with your group on it',
       text: 'A heading-up map with your route, the next turn and every rider in the group. The map is stored on the unit, so it keeps moving with no signal.',
       tries: ['Pick a scene above to see each behaviour on its own', 'Hold the mic to talk without leaving the map', 'Long-press PIN to share a meeting point'] },
-    { id: 'group', name: 'Group', title: 'Private or open, your call',
-      text: 'Start a private group and let the others scan the code, or drop onto one of eight open channels for a public ride.',
-      tries: ['Tap Host to let riders join', 'Pick an open channel with the arrows, then tap Use', 'Tap Join to look for a host'] },
+    { id: 'group', name: 'Channel', title: 'One number connects the group',
+      text: 'Pick a channel, 1 to 8, and tell the others the number. Everyone on the same channel is connected: nothing to scan, no code to share, nobody hosting.',
+      tries: ['Change the channel with the arrows', 'Swipe back to Talk and see the channel at the top', 'Pick another number and the group you left carries on without you'] },
     { id: 'riders', name: 'Riders', title: 'Swipe up: who is out there, and how far',
       text: 'From any screen, swipe up and the rider list slides over it. Each rider shows how their voice reaches you and the straight-line distance from you to them, worked out on your unit. Swipe down to put it away.',
       tries: ['Swipe up on the screen, then down to close', 'Watch the distances change as the group moves', 'Watch the highlight follow whoever is talking'] },
@@ -55,7 +55,7 @@
   const clock = () => (RM ? 0 : performance.now() / 1000);
 
   const S = { page: 0, sheet: null, mode: 'ptt', talking: false, muted: false, talker: null, route: 'unit',
-              power: 'auto', relay: true, group: 'private', ch: 1, pick: 1, groupMsg: '', pin: false };
+              power: 'auto', relay: true, ch: 3, pin: false };
 
   const ico = {
     bt: '<svg viewBox="0 0 12 18" width="11" height="17"><path d="M2 5l8 8-4 4V1l4 4-8 8" fill="none" stroke="#8e98a3" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -94,7 +94,7 @@
 
       <section class="ui-page u-talk" aria-label="Talk screen">
         <div class="u-status"><span class="u-batt"><b></b></span>82% ${ico.bt}</div>
-        <h4 class="u-title" data-group-name>Sunday Riders</h4>
+        <h4 class="u-title" data-group-name>Channel 3</h4>
         <p class="u-sub">6 riders in the mesh</p>
         <button type="button" class="u-ptt" id="uPtt" aria-label="Talk button"><span id="uPttLabel">HOLD<br>TO TALK</span></button>
         <p class="u-who" id="uWho"></p>
@@ -134,22 +134,15 @@
         <div class="u-call" id="uCall"><p>Incoming call</p><b>Mom</b><div><button type="button" id="uReject">Reject</button><button type="button" id="uAnswer">Answer</button></div></div>
       </section>
 
-      <section class="ui-page u-group" aria-label="Group screen">
-        <h4 class="u-title" id="uGroupTitle">Sunday Riders</h4>
-        <p class="u-sub" id="uGroupSub">Private group - scan to join</p>
-        <div class="u-qr" id="uQr">${fakeQr()}</div>
-        <p class="u-openhint" id="uOpenHint">Host to start a private group,<br>or pick an Open Mesh channel.</p>
-        <div class="u-modes u-hostjoin">
-          <button type="button" class="u-pill" id="uHost">Host</button>
-          <button type="button" class="u-pill" id="uJoin">Join</button>
-        </div>
-        <p class="u-gmsg" id="uGmsg"></p>
-        <div class="u-chan">
+      <section class="ui-page u-group" aria-label="Channel screen">
+        <h4 class="u-title" data-group-name>Channel 3</h4>
+        <p class="u-sub">Everyone on the same channel is connected</p>
+        <div class="u-chan u-chan-page">
           <button type="button" class="u-round" id="uChPrev" aria-label="Previous channel">${ico.l}</button>
-          <span id="uChLabel">Open 1</span>
+          <span id="uChLabel">3</span>
           <button type="button" class="u-round" id="uChNext" aria-label="Next channel">${ico.r}</button>
-          <button type="button" class="u-pill u-use" id="uUse">Use</button>
         </div>
+        <p class="u-openhint">Tell the others the number.<br>Nothing to scan, nobody hosting.</p>
       </section>
 
     </div>
@@ -456,29 +449,16 @@
   pin.addEventListener('pointerup', () => { if (pinT > 0) { cancelPin(); toast('Hold PIN to share your spot'); } });
   pin.addEventListener('pointerleave', () => { if (pinT > 0) cancelPin(); });
 
-  /* ── group ── */
-  const g = { title: $('#uGroupTitle'), sub: $('#uGroupSub'), qr: $('#uQr'), hint: $('#uOpenHint'), msg: $('#uGmsg'), ch: $('#uChLabel') };
-  let gT = 0;
-  function paintGroup() {
-    const open = S.group === 'open';
-    g.title.textContent = open ? `Open Mesh ${S.ch}` : 'Sunday Riders';
-    g.sub.textContent = open ? `Open Mesh ${S.ch} - anyone on it can join` : 'Private group - scan to join';
-    g.qr.style.display = open ? 'none' : '';
-    g.hint.style.display = open ? '' : 'none';
-    g.ch.textContent = `Open ${S.pick}`;
-    g.msg.textContent = S.groupMsg;
-    $$('[data-group-name]').forEach((e) => { e.textContent = open ? `Open Mesh ${S.ch}` : 'Sunday Riders'; });
+  /* ── channel ── */
+  const chLbl = $('#uChLabel');
+  function paintChannel() {
+    chLbl.textContent = S.ch;
+    $$('[data-group-name]').forEach((e) => { e.textContent = `Channel ${S.ch}`; });
   }
-  const gmsg = (a, b, then) => { clearTimeout(gT); S.groupMsg = a; paintGroup(); gT = setTimeout(() => { if (then) then(); S.groupMsg = b; paintGroup(); gT = setTimeout(() => { S.groupMsg = ''; paintGroup(); }, 2600); }, 2400); };
-  $('#uHost').addEventListener('click', () => {
-    if (S.group === 'open') { S.group = 'private'; g.qr.innerHTML = fakeQr(); }
-    gmsg('Hosting - riders can join now', 'Dev joined the group');
-  });
-  $('#uJoin').addEventListener('click', () => gmsg('Looking for a host...', 'Joined Sunday Riders', () => { S.group = 'private'; }));
-  $('#uChPrev').addEventListener('click', () => { S.pick = (S.pick + 6) % 8 + 1; paintGroup(); });
-  $('#uChNext').addEventListener('click', () => { S.pick = S.pick % 8 + 1; paintGroup(); });
-  $('#uUse').addEventListener('click', () => { clearTimeout(gT); S.group = 'open'; S.ch = S.pick; S.groupMsg = ''; paintGroup(); toast(`Switched to Open Mesh ${S.ch}`); });
-  paintGroup();
+  const stepChannel = (d) => { S.ch = (S.ch - 1 + d + 8) % 8 + 1; paintChannel(); toast(`Channel ${S.ch}: everyone on it is connected`); };
+  $('#uChPrev').addEventListener('click', () => stepChannel(-1));
+  $('#uChNext').addEventListener('click', () => stepChannel(1));
+  paintChannel();
 
   /* ── settings ── */
   const dim = $('#uiDim'), foot = $('#uFoot');

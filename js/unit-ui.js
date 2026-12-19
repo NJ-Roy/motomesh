@@ -21,12 +21,9 @@
     { id: 'riders', name: 'Riders', title: 'Who is out there, and how far',
       text: 'Everyone in the mesh in one list. The distance is always the straight line from you to that rider, worked out on your unit, whether their voice reaches you directly or through other riders.',
       tries: ['Watch the distances change as the group moves', 'Scroll the list', 'Watch the highlight follow whoever is talking'] },
-    { id: 'group', name: 'Group', title: 'Private or open, your call',
-      text: 'Start a private group and let the others scan the code, or drop onto one of eight open channels for a public ride.',
-      tries: ['Tap Host to let riders join', 'Pick an open channel with the arrows, then tap Use', 'Tap Join to look for a host'] },
     { id: 'settings', name: 'Settings', title: 'The few things worth changing',
-      text: 'Brightness, volume, whether you talk through the unit or your phone, and whether your unit relays for others. No nested menus.',
-      tries: ['Drag the brightness slider and watch the screen', 'Switch Talk through to Phone, then swipe back to Talk', 'Scroll down for the relay switch'] },
+      text: 'The channel comes first: everyone on the same number is connected. Then brightness, volume, whether you talk through the unit or your phone, and whether your unit relays for others. No nested menus.',
+      tries: ['Change the channel with the arrows, then swipe back to Talk', 'Drag the brightness slider and watch the screen', 'Scroll down for the relay switch'] },
   ];
 
   // s = how far along the route a rider is from you, in metres (+ ahead, - behind)
@@ -52,7 +49,7 @@
   const clock = () => (RM ? 0 : performance.now() / 1000);
 
   const S = { page: 0, mode: 'ptt', talking: false, muted: false, talker: null, route: 'unit',
-              power: 0, relay: true, group: 'private', ch: 1, pick: 1, groupMsg: '', pin: false };
+              power: 0, relay: true, ch: 3, pin: false };
 
   const ico = {
     bt: '<svg viewBox="0 0 12 18" width="11" height="17"><path d="M2 5l8 8-4 4V1l4 4-8 8" fill="none" stroke="#8e98a3" stroke-width="1.6" stroke-linejoin="round"/></svg>',
@@ -91,7 +88,7 @@
 
       <section class="ui-page u-talk" aria-label="Talk screen">
         <div class="u-status"><span class="u-batt"><b></b></span>82% ${ico.bt}</div>
-        <h4 class="u-title" data-group-name>Sunday Riders</h4>
+        <h4 class="u-title" data-group-name>Channel 3</h4>
         <p class="u-sub">6 riders in the mesh</p>
         <button type="button" class="u-ptt" id="uPtt" aria-label="Talk button"><span id="uPttLabel">HOLD<br>TO TALK</span></button>
         <p class="u-who" id="uWho"></p>
@@ -138,33 +135,21 @@
         </div>
       </section>
 
-      <section class="ui-page u-group" aria-label="Group screen">
-        <h4 class="u-title" id="uGroupTitle">Sunday Riders</h4>
-        <p class="u-sub" id="uGroupSub">Private group - scan to join</p>
-        <div class="u-qr" id="uQr">${fakeQr()}</div>
-        <p class="u-openhint" id="uOpenHint">Host to start a private group,<br>or pick an Open Mesh channel.</p>
-        <div class="u-modes u-hostjoin">
-          <button type="button" class="u-pill" id="uHost">Host</button>
-          <button type="button" class="u-pill" id="uJoin">Join</button>
-        </div>
-        <p class="u-gmsg" id="uGmsg"></p>
-        <div class="u-chan">
-          <button type="button" class="u-round" id="uChPrev" aria-label="Previous channel">${ico.l}</button>
-          <span id="uChLabel">Open 1</span>
-          <button type="button" class="u-round" id="uChNext" aria-label="Next channel">${ico.r}</button>
-          <button type="button" class="u-pill u-use" id="uUse">Use</button>
-        </div>
-      </section>
-
       <section class="ui-page u-settings" aria-label="Settings screen">
         <h4 class="u-title u-title-sm">Settings</h4>
         <div class="u-scroll u-set" id="uSet">
+          <p class="u-chan-name">Channel</p>
+          <div class="u-chan u-chan-row">
+            <button type="button" class="u-round" id="uChPrev" aria-label="Previous channel">${ico.l}</button>
+            <span id="uChLabel">3</span>
+            <button type="button" class="u-round" id="uChNext" aria-label="Next channel">${ico.r}</button>
+          </div>
           <label>Screen brightness<input type="range" class="u-range" id="uBright" min="15" max="100" value="72"></label>
           <label>Speaker volume<input type="range" class="u-range" id="uVol" min="0" max="100" value="82"></label>
           <p>Talk through</p>
           <div class="u-seg" id="uRouteSeg"><button type="button" class="is-on" data-v="unit">Unit</button><button type="button" data-v="phone">Phone</button></div>
           <p>Radio power</p>
-          <div class="u-seg u-seg4" id="uPowerSeg"><button type="button" class="is-on" data-v="0">Low</button><button type="button" data-v="1">Mid</button><button type="button" data-v="2">High</button><button type="button" data-v="3">Max</button></div>
+          <div class="u-seg u-seg4" id="uPowerSeg"><button type="button" class="is-on" data-v="0">Auto</button><button type="button" data-v="1">Low</button><button type="button" data-v="2">Mid</button><button type="button" data-v="3">High</button></div>
           <p>Relay for other riders</p>
           <button type="button" class="u-toggle is-on" id="uRelay" role="switch" aria-checked="true" aria-label="Relay for other riders"><i></i></button>
           <p class="u-setnote" id="uSetNote">Your unit passes voice along for riders who are out of each other's range.</p>
@@ -430,29 +415,16 @@
   pin.addEventListener('pointerup', () => { if (pinT > 0) { cancelPin(); toast('Hold PIN to share your spot'); } });
   pin.addEventListener('pointerleave', () => { if (pinT > 0) cancelPin(); });
 
-  /* ── group ── */
-  const g = { title: $('#uGroupTitle'), sub: $('#uGroupSub'), qr: $('#uQr'), hint: $('#uOpenHint'), msg: $('#uGmsg'), ch: $('#uChLabel') };
-  let gT = 0;
-  function paintGroup() {
-    const open = S.group === 'open';
-    g.title.textContent = open ? `Open Mesh ${S.ch}` : 'Sunday Riders';
-    g.sub.textContent = open ? `Open Mesh ${S.ch} - anyone on it can join` : 'Private group - scan to join';
-    g.qr.style.display = open ? 'none' : '';
-    g.hint.style.display = open ? '' : 'none';
-    g.ch.textContent = `Open ${S.pick}`;
-    g.msg.textContent = S.groupMsg;
-    $$('[data-group-name]').forEach((e) => { e.textContent = open ? `Open Mesh ${S.ch}` : 'Sunday Riders'; });
+  /* ── channel ── */
+  const chLbl = $('#uChLabel');
+  function paintChannel() {
+    chLbl.textContent = S.ch;
+    $$('[data-group-name]').forEach((e) => { e.textContent = `Channel ${S.ch}`; });
   }
-  const gmsg = (a, b, then) => { clearTimeout(gT); S.groupMsg = a; paintGroup(); gT = setTimeout(() => { if (then) then(); S.groupMsg = b; paintGroup(); gT = setTimeout(() => { S.groupMsg = ''; paintGroup(); }, 2600); }, 2400); };
-  $('#uHost').addEventListener('click', () => {
-    if (S.group === 'open') { S.group = 'private'; g.qr.innerHTML = fakeQr(); }
-    gmsg('Hosting - riders can join now', 'Dev joined the group');
-  });
-  $('#uJoin').addEventListener('click', () => gmsg('Looking for a host...', 'Joined Sunday Riders', () => { S.group = 'private'; }));
-  $('#uChPrev').addEventListener('click', () => { S.pick = (S.pick + 6) % 8 + 1; paintGroup(); });
-  $('#uChNext').addEventListener('click', () => { S.pick = S.pick % 8 + 1; paintGroup(); });
-  $('#uUse').addEventListener('click', () => { clearTimeout(gT); S.group = 'open'; S.ch = S.pick; S.groupMsg = ''; paintGroup(); toast(`Switched to Open Mesh ${S.ch}`); });
-  paintGroup();
+  const stepChannel = (d) => { S.ch = (S.ch - 1 + d + 8) % 8 + 1; paintChannel(); toast(`Channel ${S.ch}: everyone on it is connected`); };
+  $('#uChPrev').addEventListener('click', () => stepChannel(-1));
+  $('#uChNext').addEventListener('click', () => stepChannel(1));
+  paintChannel();
 
   /* ── settings ── */
   const dim = $('#uiDim'), foot = $('#uFoot');
